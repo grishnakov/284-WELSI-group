@@ -1,4 +1,4 @@
-# Team We-L-S-I — ECE 284
+# Team We-L-S-I — Multi-Core Systolic Array System with Compiler-Driven Dataflow Reconfiguration
 
 - Alexey Grishakov
 - Allen Yan
