@@ -1,4 +1,4 @@
-# Team We-L-S-I — Multi-Core Systolic Array System with Compiler-Driven Dataflow Reconfiguration
+# Multi-Core Systolic Array System with Compiler-Driven Dataflow Reconfiguration
 
 - Alexey Grishakov
 - Allen Yan
@@ -8,7 +8,7 @@
 
 ## Project
 
-We-L-S-I is a 4-bit CNN accelerator built around an 8×8 systolic array. The array supports weight-stationary (WS) and output-stationary (OS) execution, and the SFU provides accumulation, ReLU, requantization, and max-pooling. The software flow compiles quantized PyTorch models into statically scheduled control words and checks RTL results against an integer reference.
+We've built a 4-bit CNN accelerator built around an 8×8 systolic array. The array supports weight-stationary (WS) and output-stationary (OS) execution, and the SFU provides accumulation, ReLU, requantization, and max-pooling. The software flow compiles quantized PyTorch models into statically scheduled control words and checks RTL results against an integer reference.
 
 - [`docs/WELSI_poster.pdf`](docs/WELSI_poster.pdf) — project poster
 - [`docs/ECE284_Progress_Report.docx`](docs/ECE284_Progress_Report.docx) — progress report
