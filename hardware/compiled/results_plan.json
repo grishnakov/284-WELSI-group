@@ -1,0 +1,405 @@
+{
+ "branch": "compiler-plan-search",
+ "date": "2026-12-01",
+ "what": "Real RTL (make prog, core_prog_tb +static, STUBS=none) of the compiler defaults WS_GATHER and OS_IM2COL_SHARE on the tight static placement; CIFAR-10 test image 0 for the models, the hardware/model_export(_c16) inputs for M1 (m1) and C16 (c16 raw, c16rq requantized); psum_bw 24 (models) / 16 (M1, C16). check=layer puts an XMEM_CHECK on every code word every layer writes.",
+ "runs": [
+  {
+   "program": "bottleneck",
+   "mode": "auto",
+   "check": "final",
+   "layer_modes": [
+    "os",
+    "ws",
+    "ws",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 18267,
+   "program_lines": 18265,
+   "estimate": 18267,
+   "static_ok": true,
+   "checks": 947,
+   "mismatches": 0,
+   "bus_words": 2215,
+   "sim_seconds": 100.2,
+   "static_checked": {
+    "quiet": 2,
+    "ofifo_rd": 2528
+   }
+  },
+  {
+   "program": "bottleneck",
+   "mode": "auto",
+   "check": "layer",
+   "layer_modes": [
+    "os",
+    "ws",
+    "ws",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 18267,
+   "program_lines": 18265,
+   "estimate": 18267,
+   "static_ok": true,
+   "checks": 1891,
+   "mismatches": 0,
+   "bus_words": 2215,
+   "sim_seconds": 103.6,
+   "static_checked": {
+    "quiet": 2,
+    "ofifo_rd": 2528
+   }
+  },
+  {
+   "program": "bottleneck",
+   "mode": "os",
+   "check": "final",
+   "layer_modes": [
+    "os",
+    "os",
+    "os",
+    "os",
+    "os",
+    "os"
+   ],
+   "result": "PASS",
+   "cycles": 35186,
+   "program_lines": 35184,
+   "estimate": 35186,
+   "static_ok": true,
+   "checks": 947,
+   "mismatches": 0,
+   "bus_words": 2215,
+   "sim_seconds": 59.9,
+   "static_checked": {
+    "quiet": 1,
+    "ofifo_rd": 816
+   }
+  },
+  {
+   "program": "bottleneck",
+   "mode": "ws",
+   "check": "layer",
+   "layer_modes": [
+    "ws",
+    "ws",
+    "ws",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 23954,
+   "program_lines": 23952,
+   "estimate": 23954,
+   "static_ok": true,
+   "checks": 1891,
+   "mismatches": 0,
+   "bus_words": 2331,
+   "sim_seconds": 221.4,
+   "static_checked": {
+    "quiet": 0,
+    "ofifo_rd": 6624
+   }
+  },
+  {
+   "program": "c16",
+   "mode": "auto",
+   "check": "layer",
+   "layer_modes": [
+    "os"
+   ],
+   "result": "PASS",
+   "cycles": 1812,
+   "program_lines": 1810,
+   "estimate": 1812,
+   "static_ok": true,
+   "checks": 33,
+   "mismatches": 0,
+   "bus_words": 528,
+   "sim_seconds": 4.2,
+   "static_checked": {
+    "quiet": 1,
+    "ofifo_rd": 32
+   }
+  },
+  {
+   "program": "c16",
+   "mode": "ws",
+   "check": "layer",
+   "layer_modes": [
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 2454,
+   "program_lines": 2452,
+   "estimate": 2454,
+   "static_ok": true,
+   "checks": 33,
+   "mismatches": 0,
+   "bus_words": 360,
+   "sim_seconds": 12.9,
+   "static_checked": {
+    "quiet": 0,
+    "ofifo_rd": 576
+   }
+  },
+  {
+   "program": "c16rq",
+   "mode": "auto",
+   "check": "layer",
+   "layer_modes": [
+    "os"
+   ],
+   "result": "PASS",
+   "cycles": 1859,
+   "program_lines": 1857,
+   "estimate": 1859,
+   "static_ok": true,
+   "checks": 65,
+   "mismatches": 0,
+   "bus_words": 554,
+   "sim_seconds": 3.7,
+   "static_checked": {
+    "quiet": 1,
+    "ofifo_rd": 32
+   }
+  },
+  {
+   "program": "c16rq",
+   "mode": "ws",
+   "check": "layer",
+   "layer_modes": [
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 2488,
+   "program_lines": 2486,
+   "estimate": 2488,
+   "static_ok": true,
+   "checks": 65,
+   "mismatches": 0,
+   "bus_words": 386,
+   "sim_seconds": 13.6,
+   "static_checked": {
+    "quiet": 0,
+    "ofifo_rd": 576
+   }
+  },
+  {
+   "program": "lenet16",
+   "mode": "auto",
+   "check": "final",
+   "layer_modes": [
+    "os",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 19101,
+   "program_lines": 19099,
+   "estimate": 19101,
+   "static_ok": true,
+   "checks": 883,
+   "mismatches": 0,
+   "bus_words": 1714,
+   "sim_seconds": 165.5,
+   "static_checked": {
+    "quiet": 2,
+    "ofifo_rd": 4000
+   }
+  },
+  {
+   "program": "lenet16",
+   "mode": "auto",
+   "check": "layer",
+   "layer_modes": [
+    "os",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 19101,
+   "program_lines": 19099,
+   "estimate": 19101,
+   "static_ok": true,
+   "checks": 1763,
+   "mismatches": 0,
+   "bus_words": 1714,
+   "sim_seconds": 146.8,
+   "static_checked": {
+    "quiet": 2,
+    "ofifo_rd": 4000
+   }
+  },
+  {
+   "program": "lenet16",
+   "mode": "os",
+   "check": "final",
+   "layer_modes": [
+    "os",
+    "os",
+    "os",
+    "os"
+   ],
+   "result": "PASS",
+   "cycles": 42512,
+   "program_lines": 42510,
+   "estimate": 42512,
+   "static_ok": true,
+   "checks": 883,
+   "mismatches": 0,
+   "bus_words": 1714,
+   "sim_seconds": 68.6,
+   "static_checked": {
+    "quiet": 1,
+    "ofifo_rd": 720
+   }
+  },
+  {
+   "program": "lenet16",
+   "mode": "ws",
+   "check": "layer",
+   "layer_modes": [
+    "ws",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 24788,
+   "program_lines": 24786,
+   "estimate": 24788,
+   "static_ok": true,
+   "checks": 1763,
+   "mismatches": 0,
+   "bus_words": 1830,
+   "sim_seconds": 274.7,
+   "static_checked": {
+    "quiet": 0,
+    "ofifo_rd": 8096
+   }
+  },
+  {
+   "program": "lenet32",
+   "mode": "auto",
+   "check": "layer",
+   "layer_modes": [
+    "os",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 104086,
+   "program_lines": 104084,
+   "estimate": 104086,
+   "static_ok": true,
+   "checks": 8323,
+   "mismatches": 0,
+   "bus_words": 4786,
+   "sim_seconds": 1239.4,
+   "static_checked": {
+    "quiet": 2,
+    "ofifo_rd": 29824
+   }
+  },
+  {
+   "program": "lenet32",
+   "mode": "os",
+   "check": "final",
+   "layer_modes": [
+    "os",
+    "ws",
+    "os",
+    "os"
+   ],
+   "result": "PASS",
+   "cycles": 170577,
+   "program_lines": 170575,
+   "estimate": 170577,
+   "static_ok": true,
+   "checks": 4163,
+   "mismatches": 0,
+   "bus_words": 4786,
+   "sim_seconds": 876.7,
+   "static_checked": {
+    "quiet": 3,
+    "ofifo_rd": 20752
+   }
+  },
+  {
+   "program": "lenet32",
+   "mode": "ws",
+   "check": "final",
+   "layer_modes": [
+    "ws",
+    "ws",
+    "ws",
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 126780,
+   "program_lines": 126778,
+   "estimate": 126780,
+   "static_ok": true,
+   "checks": 4163,
+   "mismatches": 0,
+   "bus_words": 5172,
+   "sim_seconds": 1637.0,
+   "static_checked": {
+    "quiet": 0,
+    "ofifo_rd": 46208
+   }
+  },
+  {
+   "program": "m1",
+   "mode": "auto",
+   "check": "layer",
+   "layer_modes": [
+    "os"
+   ],
+   "result": "PASS",
+   "cycles": 564,
+   "program_lines": 562,
+   "estimate": 564,
+   "static_ok": true,
+   "checks": 17,
+   "mismatches": 0,
+   "bus_words": 192,
+   "sim_seconds": 2.0,
+   "static_checked": {
+    "quiet": 1,
+    "ofifo_rd": 16
+   }
+  },
+  {
+   "program": "m1",
+   "mode": "ws",
+   "check": "layer",
+   "layer_modes": [
+    "ws"
+   ],
+   "result": "PASS",
+   "cycles": 646,
+   "program_lines": 644,
+   "estimate": 646,
+   "static_ok": true,
+   "checks": 17,
+   "mismatches": 0,
+   "bus_words": 108,
+   "sim_seconds": 4.4,
+   "static_checked": {
+    "quiet": 0,
+    "ofifo_rd": 144
+   }
+  }
+ ]
+}

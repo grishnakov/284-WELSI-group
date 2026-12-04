@@ -1,0 +1,7 @@
+`verilator_config
+// Lint waivers for verilator --lint-only -Wall on welsi_dev_top (make -C pcie/sim lint).
+//
+// hardware/rtl is the course core, reused unchanged and read-only for this project; it
+// is linted (or not) by its owners, so its warnings are not reported here. Waivers for
+// pcie/rtl itself are inline, next to the code they excuse.
+lint_off -file "*hardware/rtl/*"

@@ -1,0 +1,301 @@
+# Quartus Prime 19.1 (Lite) settings for the T24 timing build: corelet_timed.v wraps
+# corelet with a register on every input and output, so the paths into and out of
+# the corelet are timed (README.md, "T24"). Run from this directory:
+#   quartus_sh --flow compile corelet_timed && quartus_pow corelet_timed
+# Generated from corelet.qsf; only the header, TOP_LEVEL_ENTITY and the wrapper file
+# differ. Regenerate after corelet.qsf changes with:
+#   sed -e '1,3d' -e 's/^\(set_global_assignment -name TOP_LEVEL_ENTITY\) corelet$/\1 corelet_timed/' \
+#       -e 's|^\(set_global_assignment -name VERILOG_FILE ../rtl/corelet.v\)$|\1\nset_global_assignment -name VERILOG_FILE corelet_timed.v|' corelet.qsf
+# (plus this header). The port names are the corelet's, so the virtual-pin and
+# per-bit toggle-rate assignments apply unchanged.
+# One more difference: SDC_FILE is corelet_timed.sdc, the wrapper's own period (README.md,
+# "SFU REQUANT_MAXPOOL"); the plain build keeps corelet.sdc. The timed build also reads
+# sfu_store_mcp.sdc, the 2-cycle exception from the SFU constants (README.md, "SFU
+# constant-store multicycle"); the plain, graded build has no timing exception.
+
+set_global_assignment -name FAMILY "Cyclone IV GX"
+set_global_assignment -name DEVICE EP4CGX150DF31I7AD
+set_global_assignment -name TOP_LEVEL_ENTITY corelet_timed
+set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
+set_global_assignment -name VERILOG_INPUT_VERSION VERILOG_2001
+
+set_global_assignment -name SEARCH_PATH ../rtl
+set_global_assignment -name VERILOG_FILE ../rtl/corelet.v
+set_global_assignment -name VERILOG_FILE corelet_timed.v
+set_global_assignment -name VERILOG_FILE ../rtl/mode_ctrl.v
+set_global_assignment -name VERILOG_FILE ../rtl/array/mac.v
+set_global_assignment -name VERILOG_FILE ../rtl/array/mac_tile.v
+set_global_assignment -name VERILOG_FILE ../rtl/array/mac_row.v
+set_global_assignment -name VERILOG_FILE ../rtl/array/mac_array.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/fifo_mux_2_1.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/fifo_mux_8_1.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/fifo_mux_16_1.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/fifo_depth64.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/l0.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/ififo.v
+set_global_assignment -name VERILOG_FILE ../rtl/buffers/ofifo.v
+set_global_assignment -name VERILOG_FILE ../rtl/sfu/sfu.v
+set_global_assignment -name VERILOG_FILE ../rtl/sfu/sfu_requant.v
+set_global_assignment -name VERILOG_FILE ../rtl/sfu/sfu_requant_mac.v
+set_global_assignment -name VERILOG_FILE ../rtl/sfu/sfu_requant_round.v
+set_global_assignment -name VERILOG_FILE ../rtl/sfu/sfu_params.v
+set_global_assignment -name SDC_FILE corelet_timed.sdc
+set_global_assignment -name SDC_FILE sfu_store_mcp.sdc
+
+# The corelet has more port bits than the package has user I/Os.
+set_instance_assignment -name VIRTUAL_PIN ON -to reset
+set_instance_assignment -name VIRTUAL_PIN ON -to inst[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to D_xmem[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to xmem_q[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to pmem_q[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to xmem_d[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to pmem_d[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to ofifo_valid
+set_instance_assignment -name VIRTUAL_PIN ON -to sfp_out[*]
+set_instance_assignment -name VIRTUAL_PIN ON -to mode_err
+
+# Assignment: power at a 20% input activity factor.
+set_global_assignment -name POWER_DEFAULT_INPUT_IO_TOGGLE_RATE "20 %"
+
+set_global_assignment -name LAST_QUARTUS_VERSION "19.1.0 Lite Edition"
+# The virtual-pin inputs are not I/O pins, so the default input I/O toggle rate above
+# does not reach them (the power analyzer estimated them at 0). Give the data and
+# control inputs the 20% activity explicitly; hold reset deasserted.
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 0 -to reset
+set_instance_assignment -name POWER_STATIC_PROBABILITY 0 -to reset
+# Per bit: power assignments do not accept wildcards.
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[0]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[1]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[2]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[3]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[4]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[5]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[6]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[7]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[8]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[9]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[10]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[11]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[12]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[13]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[14]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[15]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[16]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[17]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[18]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[19]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[20]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[21]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[22]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[23]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[24]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[25]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[26]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[27]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[28]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[29]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[30]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[31]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[32]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[33]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[34]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[35]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[36]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[37]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[38]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[39]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[40]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[41]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "inst[42]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[0]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[1]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[2]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[3]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[4]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[5]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[6]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[7]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[8]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[9]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[10]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[11]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[12]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[13]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[14]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[15]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[16]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[17]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[18]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[19]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[20]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[21]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[22]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[23]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[24]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[25]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[26]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[27]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[28]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[29]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[30]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "D_xmem[31]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[0]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[1]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[2]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[3]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[4]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[5]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[6]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[7]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[8]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[9]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[10]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[11]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[12]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[13]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[14]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[15]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[16]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[17]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[18]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[19]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[20]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[21]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[22]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[23]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[24]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[25]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[26]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[27]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[28]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[29]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[30]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "xmem_q[31]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[0]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[1]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[2]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[3]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[4]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[5]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[6]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[7]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[8]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[9]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[10]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[11]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[12]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[13]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[14]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[15]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[16]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[17]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[18]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[19]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[20]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[21]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[22]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[23]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[24]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[25]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[26]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[27]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[28]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[29]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[30]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[31]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[32]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[33]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[34]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[35]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[36]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[37]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[38]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[39]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[40]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[41]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[42]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[43]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[44]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[45]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[46]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[47]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[48]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[49]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[50]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[51]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[52]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[53]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[54]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[55]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[56]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[57]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[58]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[59]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[60]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[61]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[62]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[63]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[64]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[65]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[66]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[67]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[68]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[69]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[70]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[71]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[72]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[73]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[74]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[75]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[76]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[77]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[78]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[79]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[80]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[81]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[82]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[83]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[84]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[85]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[86]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[87]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[88]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[89]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[90]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[91]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[92]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[93]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[94]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[95]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[96]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[97]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[98]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[99]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[100]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[101]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[102]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[103]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[104]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[105]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[106]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[107]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[108]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[109]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[110]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[111]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[112]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[113]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[114]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[115]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[116]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[117]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[118]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[119]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[120]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[121]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[122]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[123]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[124]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[125]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[126]"
+set_instance_assignment -name POWER_TOGGLE_RATE_PERCENTAGE 20 -to "pmem_q[127]"

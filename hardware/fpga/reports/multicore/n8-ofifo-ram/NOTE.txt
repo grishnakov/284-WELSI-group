@@ -1,0 +1,1 @@
+N=8, WELSI_OFIFO_RAM=1, 12.500 ns: DID NOT FINISH. Synthesis done (map estimate 168,996 LEs, above the 149,760 on the device); the fitter was stopped after 34 min still in placement preparation (no placement reached), to free cores for the full-core builds. No fit, timing or power result.

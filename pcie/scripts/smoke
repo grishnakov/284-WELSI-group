@@ -1,0 +1,99 @@
+#!/bin/bash
+# smoke : end-to-end test of the QEMU path (make -C pcie smoke). From the host.
+#
+#  1. stub device model (welsi-vfu-stub): synthetic programs (pcie/guest/tests/mkprog.py)
+#     whose results the stub predicts: round trips byte-identical, chunking by command
+#     count (long) and by result count (dense), ERR_RES_OVERFLOW and ERR_BAD_CMD with
+#     -EIO; then the same quick set with MSI only, INTx only and polling.
+#  2. real device model (welsi-vfu-real, if built): programs and goldens from welsi-play
+#     (pcie/scripts/lib/real-goldens), results byte-identical to welsi-play --dump-res,
+#     plus the same error paths; MSI-X, then INTx and polling, and under a slow link
+#     (--link gen1x1: same results, more modelled time).
+#  3. the PCIe link (device.md 7): lspci -vv in the guest shows LnkCap and LnkSta at
+#     16GT/s, Width x4 by default, and at 8GT/s, Width x2 with --link gen3x2; the driver's
+#     probe line and welsi-run report the same link.
+# Test files go to pcie/build/smoke/. Exit 0 if everything passed.
+set -uo pipefail
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+S=$ROOT/pcie/build/smoke
+RUN=$ROOT/pcie/scripts/guest-run
+REL=${S#"$ROOT"/}
+FAIL=0
+step() { echo; echo "######## $*"; }
+run() { "$@" || { echo "smoke: FAILED: $*"; FAIL=1; }; }
+
+# link_check GTS WIDTH [guest-run options]: the device's LnkCap and LnkSta, the root port's
+# LnkSta, the driver's probe line and welsi-run's info line all show GTS GT/s x WIDTH
+link_check() {
+	local gts=$1 width=$2 out ok=1
+	shift 2
+	out=$("$RUN" "$@" -- 'lspci -vv -d 1234:0284 | grep -E "LnkCap:|LnkSta:|LnkCap2:";
+		echo "root port: $(lspci -vv -d 1b36:000c | grep -E "LnkSta:")";
+		dmesg | grep -o "WELSI id.*clock [0-9.]* MHz";
+		welsi-run '"$REL"'/stub/tiny.bin 2>&1 | grep -E "^/dev/welsi0|^modelled"' 2>&1)
+	echo "$out"
+	echo "$out" | grep -qE "^\s*LnkCap:.*Speed ${gts}GT/s, Width x$width," || ok=0
+	echo "$out" | grep -qE "^\s*LnkSta:\s*Speed ${gts}GT/s( \([a-z]+\))?, Width x$width" || ok=0
+	echo "$out" | grep -qE "^root port:\s*LnkSta:\s*Speed ${gts}GT/s( \([a-z]+\))?, Width x$width" || ok=0
+	echo "$out" | grep -qE "link PCIe Gen[1-5] x$width \($gts GT/s\)" || ok=0
+	echo "$out" | grep -qE "^/dev/welsi0: .*link Gen[1-5] x$width \($gts GT/s\)" || ok=0
+	if [ $ok = 1 ]; then echo "link check: ${gts}GT/s x$width as expected"
+	else echo "smoke: FAILED: link check ${gts}GT/s x$width ($*)"; FAIL=1; fi
+}
+
+rm -rf "$S"
+mkdir -p "$S/stub"
+python3 "$ROOT/pcie/guest/tests/mkprog.py" "$S/stub" > /dev/null
+cat > "$S/stub/manifest" <<'EOF'
+tiny.bin  out/tiny.res  --expect tiny.stub.res
+short.bin out/short.res --expect short.stub.res
+long.bin  out/long.res  --expect long.stub.res
+dense.bin out/dense.res --expect dense.stub.res
+# result buffer too small: -EIO with ERR_RES_OVERFLOW, the 3 results that fit
+short.bin out/short.ovf.res --res-cap 3 --expect-err 1 --expect short.ovf3.stub.res
+# reserved bit in command 5: -EIO with ERR_BAD_CMD, results of commands 0..4
+bad.bin   out/bad.res   --expect-err 4 --expect bad.stub.res
+EOF
+
+step "stub device, MSI-X (all interrupt capabilities offered)"
+run "$RUN" --stub --time -- bash pcie/guest/smoke.sh "$REL/stub"
+
+step "stub device, MSI only"
+run "$RUN" --stub --irq msi -- bash pcie/guest/smoke.sh --quick "$REL/stub"
+step "stub device, INTx only"
+run "$RUN" --stub --irq intx -- bash pcie/guest/smoke.sh --quick "$REL/stub"
+step "stub device, polling (irq_mode=poll)"
+run "$RUN" --stub --ko-args irq_mode=poll -- bash pcie/guest/smoke.sh --quick "$REL/stub"
+step "stub device slowed down (welsi-vfu --throttle-us 1000): a 5 ms job timeout -> ETIMEDOUT, then recovery"
+run "$RUN" --stub --vfu-args "--throttle-us 1000" -- bash -c "cd $REL/stub &&
+	{ welsi-run long.bin --timeout 5; [ \$? = 3 ]; } && dmesg | grep 'timed out' &&
+	welsi-run -q short.bin --expect short.stub.res"
+step "stub device, small driver buffers (chunk_entries=1000 res_entries=64)"
+run "$RUN" --stub --ko-args "chunk_entries=1000 res_entries=64" -- bash pcie/guest/smoke.sh --quick "$REL/stub"
+
+if [ -x "$ROOT/pcie/build/server/welsi-vfu-real" ] && [ -x "$ROOT/pcie/scripts/lib/real-goldens" ]; then
+	step "real device model: goldens from welsi-play"
+	if "$ROOT/pcie/scripts/lib/real-goldens" "$S/real"; then
+		step "real device model, MSI-X"
+		run "$RUN" --real --time -- bash pcie/guest/smoke.sh "$REL/real"
+		step "real device model, INTx only"
+		run "$RUN" --real --irq intx -- bash pcie/guest/smoke.sh --quick "$REL/real"
+		step "real device model, polling (irq_mode=poll)"
+		run "$RUN" --real --ko-args irq_mode=poll -- bash pcie/guest/smoke.sh --quick "$REL/real"
+		step "real device model, slow link (--link gen1x1): the same results"
+		run "$RUN" --real --link gen1x1 -- bash pcie/guest/smoke.sh --quick "$REL/real"
+		step "PCIe link: default (Gen4 x4)"
+		link_check 16 4 --real
+		step "PCIe link: --link gen3x2 --clk-hz 100000000"
+		link_check 8 2 --real --link gen3x2 --clk-hz 100000000
+	else
+		echo "smoke: FAILED: could not make the real goldens"
+		FAIL=1
+	fi
+else
+	step "real device model: not built (pcie/build/server/welsi-vfu-real), skipped"
+fi
+
+echo
+if [ $FAIL = 0 ]; then echo "smoke: ALL PASSED"; else echo "smoke: FAILURES"; fi
+exit $FAIL

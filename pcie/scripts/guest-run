@@ -1,0 +1,109 @@
+#!/bin/bash
+# guest-run : run a command as root in the WELSI QEMU guest, from the host.
+#
+#   pcie/scripts/guest-run [options] -- COMMAND [ARGS...]
+#
+# Starts a welsi-pcie-qemu container, welsi-vfu (the device) and QEMU (KVM); the guest
+# boots, loads pcie/build/driver/welsi.ko (/dev/welsi0), mounts this worktree at /work
+# (read-write) and DIR at /data (read-only), and runs COMMAND in /work. COMMAND's stdout
+# and stderr stream to ours; the exit status is COMMAND's (125: the VM failed). Everything
+# is torn down at the end; the guest's root filesystem is a throw-away snapshot.
+#
+# COMMAND is an argv (quoting is kept). A single argument containing whitespace is run
+# with `bash -c`, e.g.  guest-run -- 'lspci -nn | grep 0284'.
+#
+# Options:
+#   --data DIR      share DIR read-only as /data
+#   --mem SIZE      guest RAM (default 4G)
+#   --smp N         vCPUs (default 4)
+#   --stub          use the stub device model (pcie/build/server/welsi-vfu-stub)
+#   --real          use the real device model (welsi-vfu-real); default: welsi-vfu link
+#   --irq LIST      interrupt capabilities the device exposes: msix,msi,intx (default all)
+#   --link LINK     modelled PCIe link: genNxW (N 1..5, W 1|2|4|8|16) or none (no limit);
+#                   default gen4x4. The device advertises it and sits behind a pcie-root-port
+#                   of that speed and width, so lspci in the guest shows it (LnkCap / LnkSta)
+#   --clk-hz HZ     bus / core clock of the device model (default 74000000)
+#   --vfu-args ARGS extra welsi-vfu options (welsi-vfu --help)
+#   --ko-args ARGS  module parameters for insmod, e.g. 'irq_mode=msi chunk_entries=4096'
+#   --no-driver     do not insmod the driver
+#   --net           user-mode network (slirp) in the guest
+#   --tcg           TCG instead of KVM
+#   --timeout SEC   kill the VM after SEC seconds (exit 124)
+#   --time          print boot and wall time on stderr at the end
+#   -v, --verbose   print QEMU / welsi-vfu logs and the guest console on stderr at the end
+#   --image NAME    docker image (default welsi-pcie-qemu)
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "$0")/../.." && pwd)
+SCRIPT_MODE=${WELSI_SCRIPT_MODE:-run}
+IMAGE=welsi-pcie-qemu
+DATA= MEM=4G SMP=4 SERVER= VFU_ARGS= KO_ARGS= DRIVER=1 NET=0 ACCEL=kvm TIMEOUT=0
+VERBOSE=0 TIME= LINK=gen4x4 CLK_HZ=74000000
+
+usage() { sed -n '2,/^set -euo/p' "$0" | sed '$d; s/^# \{0,1\}//'; }
+
+while [ $# -gt 0 ]; do
+	case "$1" in
+	--data) DATA=$(cd "$2" && pwd); shift 2 ;;
+	--mem) MEM=$2; shift 2 ;;
+	--smp) SMP=$2; shift 2 ;;
+	--stub) SERVER=$ROOT/pcie/build/server/welsi-vfu-stub; shift ;;
+	--real) SERVER=$ROOT/pcie/build/server/welsi-vfu-real; shift ;;
+	--irq) VFU_ARGS+=" --irq $2"; shift 2 ;;
+	--link) LINK=$2; shift 2 ;;
+	--clk-hz) CLK_HZ=$2; shift 2 ;;
+	--vfu-args) VFU_ARGS+=" $2"; shift 2 ;;
+	--ko-args) KO_ARGS=$2; shift 2 ;;
+	--no-driver) DRIVER=0; shift ;;
+	--net) NET=1; shift ;;
+	--tcg) ACCEL=tcg; shift ;;
+	--timeout) TIMEOUT=$2; shift 2 ;;
+	--time) TIME=1; shift ;;
+	-v|--verbose) VERBOSE=1; shift ;;
+	--image) IMAGE=$2; shift 2 ;;
+	-h|--help) usage; exit 0 ;;
+	--) shift; break ;;
+	-*) echo "guest-run: unknown option $1" >&2; exit 125 ;;
+	*) break ;;
+	esac
+done
+LINK=$(echo "$LINK" | tr 'A-Z' 'a-z')
+if ! [[ "$LINK" =~ ^(gen[1-5]x(1|2|4|8|16)|none)$ ]]; then
+	echo "guest-run: bad --link $LINK (genNxW, N 1..5, W 1|2|4|8|16, or none)" >&2
+	exit 125
+fi
+if ! [[ "$CLK_HZ" =~ ^[0-9]+$ ]] || [ "$CLK_HZ" -lt 1 ] || [ "$CLK_HZ" -gt 4294967295 ]; then
+	echo "guest-run: bad --clk-hz $CLK_HZ (an integer number of Hz)" >&2
+	exit 125
+fi
+VFU_ARGS=" --link $LINK --clk-hz $CLK_HZ$VFU_ARGS"
+if [ "$SCRIPT_MODE" = run ] && [ $# -eq 0 ]; then
+	echo "guest-run: no command (guest-run [options] -- COMMAND...)" >&2
+	exit 125
+fi
+
+NAME=welsi-vm-$$-$RANDOM
+DOCKER=(docker run --rm --init --name "$NAME"
+	--device /dev/kvm --group-add "$(stat -c %g /dev/kvm)"
+	--user "$(id -u):$(id -g)"
+	-v "$ROOT:$ROOT" -w "$ROOT"
+	-e WELSI_ROOT="$ROOT" -e WELSI_MEM="$MEM" -e WELSI_SMP="$SMP"
+	-e WELSI_DATA="$([ -n "$DATA" ] && echo 1 || echo 0)" -e WELSI_NET="$NET"
+	-e WELSI_VFU_ARGS="$VFU_ARGS" -e WELSI_KO_ARGS="$KO_ARGS" -e WELSI_DRIVER="$DRIVER"
+	-e WELSI_VM_LINK="$LINK"
+	-e WELSI_ACCEL="$ACCEL" -e WELSI_TIMEOUT="$TIMEOUT" -e WELSI_VERBOSE="$VERBOSE"
+	-e WELSI_TIME="$TIME" -e WELSI_QEMU_ARGS="${WELSI_QEMU_ARGS:-}")
+[ -n "$SERVER" ] && DOCKER+=(-e WELSI_SERVER="$SERVER")
+[ -n "$DATA" ] && DOCKER+=(-v "$DATA:/data:ro")
+if [ "$SCRIPT_MODE" = shell ]; then
+	DOCKER+=(-i -t -e TERM="${TERM:-xterm}")
+fi
+
+kill_vm() { docker kill "$NAME" >/dev/null 2>&1 || true; }
+trap 'kill_vm; exit 130' INT TERM HUP
+
+set +e
+"${DOCKER[@]}" "$IMAGE" "$ROOT/pcie/scripts/lib/vm.sh" "$SCRIPT_MODE" "$@"
+RC=$?
+set -e
+exit "$RC"

@@ -1,0 +1,6 @@
+Built from a local (unpushed) branch fit-ncore that merges three sources:
+  multicore-fit @ 23e9284 (+ ncore-fit @ ac71b6f: ncore_timed.v wrapper, generator, build script)
+  infifo-ram-option @ 019817c (WELSI_INFIFO_RAM option in l0/ififo/corelet)
+  multicore-8 @ c24fdf6 (rtl/system/ncore_top.v)
+Config: N=8 full cores (corelet + xmem 2048x32 + pmem 2048x192), psum_bw=24, WELSI_INFIFO_RAM=1 WELSI_OFIFO_RAM=1, inst_per_core=1.
+Both builds MISS their constraint (no SFU exception): ncore_timed_12p7ns.* (12.7 ns, slack -0.747) and the rerun ncore_timed_13p46ns.* (13.46 ns, slack -0.449; worst path L0 M9K -> PE). No valid clock without the exception; see n8-core-allram-psum24-mcp.

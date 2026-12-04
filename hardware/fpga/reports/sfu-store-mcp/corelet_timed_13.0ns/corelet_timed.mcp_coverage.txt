@@ -1,0 +1,12 @@
+store registers (incl. fitter duplicates): 512
+store -> store: 480 endpoints, largest setup relationship 13.0 ns (must equal the period)
+store -> store           setup slack   8.984 relationship 13.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[81]~_Duplicate_1 -> corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[49]
+store -> store           hold  slack   0.417 relationship  0.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[406] -> corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[374]
+store -> rq_v_q          setup slack  18.005 relationship 26.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[0] -> corelet:corelet_instance|sfu:sfu_instance|lane[0].rq_v_q[31]
+store -> rq_v_q          hold  slack   0.848 relationship  0.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[371] -> corelet:corelet_instance|sfu:sfu_instance|lane[7].rq_v_q[19]
+store -> pmem_d reg      setup slack   6.842 relationship 26.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[386] -> pmem_d[51]~reg0
+store -> pmem_d reg      hold  slack   4.259 relationship  0.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[389] -> pmem_d[1]~reg0
+store -> xmem_d reg      setup slack   8.630 relationship 26.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[386] -> xmem_d[18]~reg0
+store -> xmem_d reg      hold  slack   2.636 relationship  0.000 ns  corelet:corelet_instance|sfu:sfu_instance|sfu_params:sfu_params_instance|store[389] -> xmem_d[7]~reg0
+whole design             setup slack   1.064 relationship 13.000 ns  inst_r[35] -> corelet:corelet_instance|ofifo:ofifo_instance|fifo_depth64:col_num[2].fifo_instance|q56[11]
+whole design             hold  slack   0.395 relationship  0.000 ns  corelet:corelet_instance|mac_array:mac_array_instance|mac_row:mesh_row[7].row_instance|mac_tile:column[4].tile|weight_loaded -> corelet:corelet_instance|mac_array:mac_array_instance|mac_row:mesh_row[7].row_instance|mac_tile:column[4].tile|weight_loaded

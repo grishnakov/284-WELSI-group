@@ -1,0 +1,20 @@
+Fitter Status : Successful - Tue Dec  1 18:46:04 2026
+Quartus Prime Version : 19.1.0 Build 670 09/22/2019 SJ Lite Edition
+Revision Name : multicorelet
+Top-level Entity Name : multicorelet
+Family : Cyclone IV GX
+Device : EP4CGX150DF31I7AD
+Timing Models : Final
+Total logic elements : 55,503 / 149,760 ( 37 % )
+    Total combinational functions : 43,583 / 149,760 ( 29 % )
+    Dedicated logic registers : 30,781 / 149,760 ( 21 % )
+Total registers : 30781
+Total pins : 1 / 508 ( < 1 % )
+Total virtual pins : 1,009
+Total memory bits : 0 / 6,635,520 ( 0 % )
+Embedded Multiplier 9-bit elements : 32 / 720 ( 4 % )
+Total GXB Receiver Channel PCS : 0 / 8 ( 0 % )
+Total GXB Receiver Channel PMA : 0 / 8 ( 0 % )
+Total GXB Transmitter Channel PCS : 0 / 8 ( 0 % )
+Total GXB Transmitter Channel PMA : 0 / 8 ( 0 % )
+Total PLLs : 0 / 8 ( 0 % )

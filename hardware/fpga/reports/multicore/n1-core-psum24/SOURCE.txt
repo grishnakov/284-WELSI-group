@@ -1,0 +1,6 @@
+Built from a local (unpushed) branch fit-ncore that merges three sources:
+  multicore-fit @ 23e9284 (+ ncore-fit @ ac71b6f: ncore_timed.v wrapper, generator, build script)
+  infifo-ram-option @ 019817c (WELSI_INFIFO_RAM option in l0/ififo/corelet)
+  multicore-8 @ c24fdf6 (rtl/system/ncore_top.v)
+Config: N=1 full core (corelet + xmem 2048x32 + pmem 2048x192), psum_bw=24, no defines, inst_per_core=1.
+ncore_timed_12p5ns.* misses 12.5 ns (not a valid clock); ncore_timed.* is the rerun just above its Slow 100C period.

@@ -1,0 +1,6 @@
+RTL: infifo-ram-head @ cdc4b9f (based on main @ 043efe2; NOT on main, its regression-identity proof was still running)
+plus hardware/fpga/ncore_timed.v, ncore_timed_gen.py, ncore_timed_build.sh from ncore-fit @ d247a46
+(local branch fit-head, not pushed).
+Config: N=8 full cores (corelet + xmem 2048x32 + pmem 2048x128), psum_bw=16,
+WELSI_INFIFO_RAM=1 WELSI_OFIFO_RAM=1 WELSI_INFIFO_RAM_HEAD=1, inst_per_core=1.
+SDC: --sfu-store-mcp (sfu_params store* -> all other registers: setup 2, hold 1), text of sfu-store-mcp-study vA.sdc.

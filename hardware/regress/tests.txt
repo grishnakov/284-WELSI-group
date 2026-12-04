@@ -1,0 +1,97 @@
+# Regression manifest for `make regress` (hardware/regress/run.sh).    OWNER: Part C
+# The .cmd programs are written by tools/regress_gen.py and assembled by
+# tools/assemble_prog.py into build/regress/<test>/, then played by tb/core_prog_tb.v.
+#
+#   run  <test> <cmd file> <psum_bw> <bubble probability> <seed>
+#   skip <test> <OWNER> <reason>
+#
+run   ws_squeezed         ws_squeezed.cmd         16  0     1
+run   ws_squeezed_psum24  ws_squeezed_psum24.cmd  24  0     1
+run   ws_bubbles          ws_squeezed.cmd         16  0.3   17
+run   os_squeezed_k72     os_squeezed.cmd         16  0     1
+run   os_bubbles          os_squeezed.cmd         16  0.3   23
+run   ws_os_ws            ws_os_ws.cmd            16  0     1
+run   ws_os_ws_export     ws_os_ws_export.cmd     16  0     1
+run   mode_switch         mode_switch.cmd         16  0     1
+run   os_odd_tile         os_odd_tile.cmd         16  0     1
+run   ws_signed           ws_signed.cmd           16  0     1
+run   chain_xsrc          chain_xsrc.cmd          16  0     1
+run   ws_tiled            ws_tiled.cmd            24  0     1
+run   os_tiled            os_tiled.cmd            24  0     1
+run   video_passes        video_passes.cmd        24  0     1
+run   maxpool             maxpool.cmd             16  0     1
+run   maxpool_psum24      maxpool_psum24.cmd      24  0     1
+run   maxpool_bubbles     maxpool.cmd             16  0.3   29
+run   os_drain_probe      os_drain_probe.cmd      16  0     1
+# Full-frame simulations are opt-in: make regress FULL_VIDEO=1.
+run   video_diff          video_diff.cmd          24  0     1
+run   video_conventional  video_conventional.cmd  24  0     1
+# The same with every pass streaming only the 16 pixels an output uses (gen_video.py --gather,
+# GEMM_TILE WS pix=): what a program streams changes, not only when.
+run   video_diff_gather   video_diff_gather.cmd   24  0     1
+run   video_conv_gather   video_conventional_gather.cmd  24  0     1
+
+# OS activations through the transposed L0 write (l0_tr) are covered by cc_os_tr_chain2
+# (compiled chained OS layers, PR #22): one pixel word enters L0 every 9 cycles.
+# REQUANT (latency 2), sfu_params and MAXPOOL are on main (PRs #9, #10, #13; interfaces.md 7).
+# chain_requant waits only on its program in tools/regress_gen.py (TODO.md T18). A REQUANT
+# check must sample code_out in the second word after the last acc (SFU ... expect= samples the first).
+skip  chain_requant       PART-C  chain_requant program not written yet (T18)
+
+# Compiler output (software/compiler/backend.py; software/tests/test_compiler_backend.py writes
+# the same files): WS programs with PARAMS / REQUANT / FILL and x_src write-back, psum_bw 24.
+# A cmd file with a '/' is a path relative to hardware/ (a bare name is in regress/).
+run   cc_conv1x1          compiled/examples/conv1x1.cmd     24  0  1
+run   cc_conv3x3_c8       compiled/examples/conv3x3_c8.cmd  24  0  1
+run   cc_conv_pool        compiled/examples/conv_pool.cmd   24  0  1
+
+# Compiler output with OS and mode selection (backend.compile_graph mode=, branch compiler-os).
+# m1_*: the M1 squeezed layer (model_export x_int/w_int, ReLU of the raw sums under ACC_RELU),
+# whose 16 sfp_out checks are the words of vectors/out.txt (psum_bw 16), compiled WS and OS
+# (tools/compile_model.py --m1 --mode ws,os). os_conv_signed_c3_co16: OS with signed input, two
+# output groups, PARAMS + REQUANT (tests/test_compiler_backend.py --mode os). auto_linear_final:
+# OS conv + pool, CONFIG mode=WS at the layer boundary, WS Linear with raw sums (--mode auto).
+# os_tr_chain2: two chained convs, both OS; the second reads the first's SFU-written pixel words
+# through the transposed L0 write (GEMM_TILE OS tr=, rtl/buffers/l0.v `tr`): a core-level l0_tr
+# program (tests/test_compiler_backend.py --mode os chain2).
+run   cc_m1               compiled/examples/m1_ws.cmd                 16  0  1
+run   cc_m1_os            compiled/examples/m1_os.cmd                 16  0  1
+run   cc_os_signed_co16   compiled/examples/os_conv_signed_c3_co16.cmd  24  0  1
+run   cc_auto_os_ws       compiled/examples/auto_linear_final.cmd     24  0  1
+run   cc_os_tr_chain2     compiled/examples/os_tr_chain2.cmd          24  0  1
+# Requantize + 2x2 max-pool in one SFU window (REQUANT_POOL, sfu_op 5 REQUANT_MAXPOOL): conv_pool
+# compiled with backend.SFU_POOL_FUSE (tests/test_compiler_backend.py --pool-fuse --mode ws|os
+# conv_pool): 9 pooled outputs, 4 x 9 pmem words per window in WS, 4 x 1 in OS.
+run   cc_pool_fuse        compiled/examples/pool_fuse_conv_pool.cmd    24  0  1
+run   cc_pool_fuse_os     compiled/examples/pool_fuse_conv_pool_os.cmd 24  0  1
+# Alpha 3, channel tiling: features[27] retrained at 16 -> 16 channels (model_export_c16,
+# vectors_c16), run as 2 x 2 channel tiles on the unchanged core at psum_bw 16.
+# ws/os_tiled_export: course flow (tools/regress_gen.py), sfp_out checks = out_otile0/1.
+# cc_c16_*: compiled (tools/compile_model.py --c16 [--requant] --mode ws,os,auto); raw programs
+# check the ReLU sums (= out_otile0 + out_otile1), rq_ programs the REQUANT codes
+# (= next_codes_int.npy). c16_auto picks OS (same commands as c16_os after the header).
+run   ws_tiled_export     ws_tiled_export.cmd                 16  0  1
+run   os_tiled_export     os_tiled_export.cmd                 16  0  1
+run   cc_c16_ws           compiled/examples/c16_ws.cmd        16  0  1
+run   cc_c16_os           compiled/examples/c16_os.cmd        16  0  1
+run   cc_c16_auto         compiled/examples/c16_auto.cmd      16  0  1
+run   cc_c16_rq_ws        compiled/examples/c16_rq_ws.cmd     16  0  1
+run   cc_c16_rq_os        compiled/examples/c16_rq_os.cmd     16  0  1
+
+# Optional configuration: weight re-arm core (rtl/array/mac_tile.v weight_rearm = 1, weights
+# reload without a reset). `rearm` lines run only with `make regress-static REARM=1`: assembled
+# with --static --rearm (the RESETs that only reload weights are dropped) and played on a
+# -DWEIGHT_REARM=1 build. Default runs neither show nor count them.
+rearm m1_ws_rearm         compiled/examples/m1_ws.cmd     16  0  1
+rearm c16_ws_rearm        compiled/examples/c16_ws.cmd    16  0  1
+rearm c16_rq_ws_rearm     compiled/examples/c16_rq_ws.cmd 16  0  1
+rearm ws_squeezed_rearm   ws_squeezed.cmd         16  0     1
+rearm ws_tiled_rearm      ws_tiled.cmd            24  0     1
+rearm video_passes_rearm  video_passes.cmd        24  0     1
+rearm cc_conv_pool_rearm  compiled/examples/conv_pool.cmd   24  0  1
+rearm cc_auto_os_ws_rearm compiled/examples/auto_linear_final.cmd  24  0  1
+# full frames (also FULL_VIDEO=1): video_diff with the alternating sign order (gen_video.py --alt-sign)
+rearm video_diff_alt_rearm  video_diff_alt.cmd      24  0     1
+rearm video_conv_rearm      video_conventional.cmd  24  0     1
+rearm video_diff_alt_gather_rearm  video_diff_alt_gather.cmd  24  0  1
+rearm video_conv_gather_rearm      video_conventional_gather.cmd  24  0  1

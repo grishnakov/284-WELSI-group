@@ -1,0 +1,11 @@
+checkpoint final/vgg16_sq_c16_4b.pt [model]  (14 4-bit layers, assert_all_4bit OK)
+squeezed layer features[27] -> ReLU features[28] -> features[29]
+batch of 1000 test images (batch acc 94.90%), shapes in (1000, 16, 4, 4)
+  s_x = 0.1737832   s_w = 0.050009672
+  x_int range [0, 15]   w_int range [-8, 7]   max|psum_int| = 1307 (< 2^15)
+  input zero frac 0.317, next_in zero frac 0.184, sq_in already on 4-bit grid: 0.317
+  [strict FP32] psum_recovered vs features[29] input: mean abs err 2.891e-08, max abs err 5.753e-07, max rel err 6.820e-08  [PASS: mean < 1e-05]
+  [exact FP64 ] psum_recovered vs features[29] input: mean abs err 0.000e+00, max abs err 0.000e+00, max rel err 0.000e+00  [PASS: mean < 1e-05]
+  squeezed-layer input codes differing between FP32 and FP64 forwards: 0.0453%
+exported image 0 (label 3, pred 3) to ../hardware/model_export_c16: image mean abs err 0.000e+00, max 0.000e+00
+requant (M16, B32, S6): S per tile [20, 20], s_next = 0.38344702; int vs torch codes: image 0/256 mismatches, batch 0/256000

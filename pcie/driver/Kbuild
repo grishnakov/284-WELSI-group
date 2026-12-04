@@ -1,0 +1,5 @@
+# Kbuild for the WELSI driver. pcie/driver/Makefile copies this file and welsi.c into
+# pcie/build/driver/kmod and builds there (Linux 6.8 has no separate object directory for
+# external modules), passing WELSI_INC = pcie/include.
+obj-m := welsi.o
+ccflags-y := -I$(WELSI_INC)

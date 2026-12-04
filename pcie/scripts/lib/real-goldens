@@ -1,0 +1,76 @@
+#!/bin/bash
+# real-goldens OUT : test programs and golden results for the real device model (smoke).
+# From the host; the work runs in the welsi-pcie-qemu container.
+#
+# Programs (each a core_prog_tb program, psum_bw 24, assembled with --static: the tight
+# placement, assemble_prog.py's default):
+#   big_batched     hardware/compiled/examples/big_batched.cmd     (4,690 commands, one chunk)
+#   stream_overlap  hardware/compiled/examples/stream_overlap.cmd  (8,193 commands, one chunk)
+#   model_lenet32   pcie/build/sim/regress/model_lenet32, if `make -C pcie/sim regress` made
+#                   it (104,084 commands, 7 driver chunks of 16,384)
+# welsi-play DIR --dump-bin X.bin --dump-res X.golden.res makes the program and the golden
+# (and must PASS against expect.txt). Also derived from big_batched:
+#   tiny.bin        its first command with only CAP_STAT (round-trip timing)
+#   bad.bin         a reserved bit in the command after big_batched's 100th result ->
+#                   ERR_BAD_CMD; golden = the first 100 results
+#   ovf: --res-cap 3 -> ERR_RES_OVERFLOW; golden = the first 3 results
+set -euo pipefail
+OUT=$1
+ROOT=$(cd "$(dirname "$0")/../../.." && pwd)
+B=$ROOT/pcie/build
+[ -x "$B/sim/welsi-play" ] || { echo "real-goldens: $B/sim/welsi-play missing (make -C pcie/sim all)" >&2; exit 1; }
+mkdir -p "$OUT"
+
+docker run --rm -i --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$ROOT:$ROOT" -w "$ROOT" \
+	-e OUT="$OUT" -e ROOT="$ROOT" welsi-pcie-qemu bash -s <<'EOF'
+set -euo pipefail
+PLAY=$ROOT/pcie/build/sim/welsi-play
+export PYTHONDONTWRITEBYTECODE=1
+for ex in big_batched stream_overlap; do
+	d=$OUT/$ex
+	mkdir -p "$d"
+	python3 "$ROOT/tools/assemble_prog.py" "$ROOT/hardware/compiled/examples/$ex.cmd" \
+		--out "$d" --bubbles 0 --seed 1 --psum-bw 24 --static > "$d/assemble.log"
+done
+M=$ROOT/pcie/build/sim/regress/model_lenet32
+if [ -f "$M/program.txt" ] && [ -f "$M/expect.txt" ]; then
+	mkdir -p "$OUT/model_lenet32"
+	cp "$M/program.txt" "$M/expect.txt" "$OUT/model_lenet32/"
+fi
+for d in "$OUT"/*/; do
+	n=$(basename "$d")
+	"$PLAY" "$d" --psum-bw 24 --dump-bin "$OUT/$n.bin" --dump-res "$OUT/$n.golden.res" > "$d/play.log" 2>&1 \
+		|| { echo "real-goldens: welsi-play $n failed:" >&2; tail "$d/play.log" >&2; exit 1; }
+	echo "real-goldens: $n: $(( $(stat -c %s "$OUT/$n.bin") / 16 )) commands, $(( $(stat -c %s "$OUT/$n.golden.res") / 32 )) results; $(grep -E 'PASS|cycles' "$d/play.log" | tr '\n' ' ')"
+done
+
+python3 - "$OUT" <<'PY'
+import struct, sys, os
+out = sys.argv[1]
+CAP_MASK, CAP_STAT, BAD = 0x1F << 49, 1 << 53, 1 << 60
+prog = bytearray(open(os.path.join(out, "big_batched.bin"), "rb").read())
+gold = open(os.path.join(out, "big_batched.golden.res"), "rb").read()
+w0, d, tag = struct.unpack_from("<QII", prog, 0)
+open(os.path.join(out, "tiny.bin"), "wb").write(struct.pack("<QII", (w0 & ~CAP_MASK) | CAP_STAT, d, tag))
+K = struct.unpack_from("<I", gold, 99 * 32 + 4)[0] + 1   # just after the 100th result
+open(os.path.join(out, "bad.k"), "w").write(str(K))
+w0 = struct.unpack_from("<Q", prog, K * 16)[0]
+struct.pack_into("<Q", prog, K * 16, w0 | BAD)
+open(os.path.join(out, "bad.bin"), "wb").write(prog)
+keep = [gold[i:i + 32] for i in range(0, len(gold), 32) if struct.unpack_from("<I", gold, i + 4)[0] < K]
+open(os.path.join(out, "bad.golden.res"), "wb").write(b"".join(keep))
+open(os.path.join(out, "ovf3.golden.res"), "wb").write(gold[:96])
+PY
+
+{
+	for n in big_batched stream_overlap model_lenet32; do
+		[ -f "$OUT/$n.bin" ] && echo "$n.bin out/$n.res --expect $n.golden.res"
+	done
+	echo "# result buffer too small: -EIO with ERR_RES_OVERFLOW, the 3 results that fit"
+	echo "big_batched.bin out/ovf.res --res-cap 3 --expect-err 1 --expect ovf3.golden.res"
+	echo "# reserved bit in command $(cat "$OUT/bad.k") (after the 100th result): -EIO with ERR_BAD_CMD, the results before it"
+	echo "bad.bin out/bad.res --expect-err 4 --expect bad.golden.res"
+	echo "# and the device still works afterwards"
+	echo "big_batched.bin out/big_batched2.res --expect big_batched.golden.res"
+} > "$OUT/manifest"
+EOF

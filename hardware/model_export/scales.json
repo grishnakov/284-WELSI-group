@@ -1,0 +1,42 @@
+{
+  "checkpoint": "/home/user/Documents/dev/school/284/final_project/model/final/vgg16_sq_4b.pt",
+  "checkpoint_key": "model",
+  "forward_precision": "float64 (cuDNN off; integer products/sums exact)",
+  "checkpoint_sha256": "62c5f52d81153575042ff553730c2acc6754fce885d6b396cb3bfe40bc7b41b9",
+  "image_index": 0,
+  "label": 3,
+  "prediction": 3,
+  "layer": "features[27]",
+  "next_layer": "features[29]",
+  "s_x": 0.11532307416200638,
+  "s_w": 0.04297219216823578,
+  "s_x_times_s_w": 0.004955685304321444,
+  "x_range": [
+    0,
+    15
+  ],
+  "w_range": [
+    -8,
+    7
+  ],
+  "image_mean_abs_err": 0.0,
+  "image_max_abs_err": 0.0,
+  "batch_size_for_stats": 1000,
+  "batch_mean_abs_err": 0.0,
+  "batch_max_abs_err": 0.0,
+  "batch_max_rel_err": 0.0,
+  "batch_max_abs_psum_int": 1133,
+  "batch_strict_fp32_mean_abs_err": 2.6675963976475343e-08,
+  "batch_strict_fp32_max_abs_err": 2.975700796881142e-07,
+  "batch_input_codes_differ_fp32_vs_fp64": 8.59375e-05,
+  "layouts": {
+    "x_int": "[c_in=8][h=4][w=4]",
+    "x_int_padded": "[c_in=8][6][6] zero padded (padding=1)",
+    "w_int": "[c_out=8][c_in=8][kh=3][kw=3]",
+    "psum_int": "[c_out=8][4][4] pre-ReLU integer accumulator",
+    "psum_relu_int": "[c_out=8][4][4] after ReLU",
+    "psum_kij": "[kij=kh*3+kw][c_out=8][6][6]: psum_kij[k,o,i,j] = sum_c w[o,c,kh,kw]*x_pad[c,i,j]; psum_int[o,y,x] = sum_k psum_kij[k,o,y+kh,x+kw]",
+    "psum_recovered": "relu(psum_int) * s_x * s_w (float64)",
+    "next_in_float": "pre-hooked input of the next layer (float32)"
+  }
+}

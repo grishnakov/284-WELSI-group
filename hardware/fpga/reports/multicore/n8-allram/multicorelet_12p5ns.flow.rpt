@@ -1,0 +1,129 @@
+Flow report for multicorelet
+Tue Dec  1 19:02:09 2026
+Quartus Prime Version 19.1.0 Build 670 09/22/2019 SJ Lite Edition
+
+
+---------------------
+; Table of Contents ;
+---------------------
+  1. Legal Notice
+  2. Flow Summary
+  3. Flow Settings
+  4. Flow Non-Default Global Settings
+  5. Flow Elapsed Time
+  6. Flow OS Summary
+  7. Flow Log
+  8. Flow Messages
+  9. Flow Suppressed Messages
+
+
+
+----------------
+; Legal Notice ;
+----------------
+Copyright (C) 2019  Intel Corporation. All rights reserved.
+Your use of Intel Corporation's design tools, logic functions 
+and other software and tools, and any partner logic 
+functions, and any output files from any of the foregoing 
+(including device programming or simulation files), and any 
+associated documentation or information are expressly subject 
+to the terms and conditions of the Intel Program License 
+Subscription Agreement, the Intel Quartus Prime License Agreement,
+the Intel FPGA IP License Agreement, or other applicable license
+agreement, including, without limitation, that your use is for
+the sole purpose of programming logic devices manufactured by
+Intel and sold by Intel or its authorized distributors.  Please
+refer to the applicable agreement for further details, at
+https://fpgasoftware.intel.com/eula.
+
+
+
++----------------------------------------------------------------------------------+
+; Flow Summary                                                                     ;
++------------------------------------+---------------------------------------------+
+; Flow Status                        ; Successful - Tue Dec  1 19:02:09 2026       ;
+; Quartus Prime Version              ; 19.1.0 Build 670 09/22/2019 SJ Lite Edition ;
+; Revision Name                      ; multicorelet                                ;
+; Top-level Entity Name              ; multicorelet                                ;
+; Family                             ; Cyclone IV GX                               ;
+; Device                             ; EP4CGX150DF31I7AD                           ;
+; Timing Models                      ; Final                                       ;
+; Total logic elements               ; 88,323 / 149,760 ( 59 % )                   ;
+;     Total combinational functions  ; 85,067 / 149,760 ( 57 % )                   ;
+;     Dedicated logic registers      ; 25,609 / 149,760 ( 17 % )                   ;
+; Total registers                    ; 25609                                       ;
+; Total pins                         ; 1 / 508 ( < 1 % )                           ;
+; Total virtual pins                 ; 3,907                                       ;
+; Total memory bits                  ; 98,304 / 6,635,520 ( 1 % )                  ;
+; Embedded Multiplier 9-bit elements ; 128 / 720 ( 18 % )                          ;
+; Total GXB Receiver Channel PCS     ; 0 / 8 ( 0 % )                               ;
+; Total GXB Receiver Channel PMA     ; 0 / 8 ( 0 % )                               ;
+; Total GXB Transmitter Channel PCS  ; 0 / 8 ( 0 % )                               ;
+; Total GXB Transmitter Channel PMA  ; 0 / 8 ( 0 % )                               ;
+; Total PLLs                         ; 0 / 8 ( 0 % )                               ;
++------------------------------------+---------------------------------------------+
+
+
++-----------------------------------------+
+; Flow Settings                           ;
++-------------------+---------------------+
+; Option            ; Setting             ;
++-------------------+---------------------+
+; Start date & time ; 12/01/2026 18:47:08 ;
+; Main task         ; Compilation         ;
+; Revision Name     ; multicorelet        ;
++-------------------+---------------------+
+
+
++---------------------------------------------------------------------------------------------------------------------------------------------------+
+; Flow Non-Default Global Settings                                                                                                                  ;
++------------------------------------+-------------------------------------------------------------------+---------------+-------------+------------+
+; Assignment Name                    ; Value                                                             ; Default Value ; Entity Name ; Section Id ;
++------------------------------------+-------------------------------------------------------------------+---------------+-------------+------------+
+; COMPILER_SIGNATURE_ID              ; 255771747006841.179617962820191                                   ; --            ; --          ; --         ;
+; POWER_DEFAULT_INPUT_IO_TOGGLE_RATE ; 20 %                                                              ; 12.5%         ; --          ; --         ;
+; PROJECT_OUTPUT_DIRECTORY           ; output_files                                                      ; --            ; --          ; --         ;
+; SEARCH_PATH                        ; /home/user/Documents/dev/tmp/multicore-fit/wt-allram/hardware/rtl ; --            ; --          ; --         ;
+; VERILOG_MACRO                      ; WELSI_INFIFO_RAM=1                                                ; --            ; --          ; --         ;
+; VERILOG_MACRO                      ; WELSI_OFIFO_RAM=1                                                 ; --            ; --          ; --         ;
++------------------------------------+-------------------------------------------------------------------+---------------+-------------+------------+
+
+
++--------------------------------------------------------------------------------------------------------------------------+
+; Flow Elapsed Time                                                                                                        ;
++----------------------+--------------+-------------------------+---------------------+------------------------------------+
+; Module Name          ; Elapsed Time ; Average Processors Used ; Peak Virtual Memory ; Total CPU Time (on all processors) ;
++----------------------+--------------+-------------------------+---------------------+------------------------------------+
+; Analysis & Synthesis ; 00:02:43     ; 1.1                     ; 2256 MB             ; 00:02:37                           ;
+; Fitter               ; 00:10:30     ; 1.4                     ; 4108 MB             ; 00:27:01                           ;
+; Assembler            ; 00:00:08     ; 1.0                     ; 1214 MB             ; 00:00:07                           ;
+; Timing Analyzer      ; 00:00:22     ; 2.6                     ; 1950 MB             ; 00:00:31                           ;
+; Power Analyzer       ; 00:00:46     ; 1.5                     ; 2164 MB             ; 00:00:53                           ;
+; Total                ; 00:14:29     ; --                      ; --                  ; 00:31:09                           ;
++----------------------+--------------+-------------------------+---------------------+------------------------------------+
+
+
++----------------------------------------------------------------------------------------------------+
+; Flow OS Summary                                                                                    ;
++----------------------+------------------+--------------------+--------------------+----------------+
+; Module Name          ; Machine Hostname ; OS Name            ; OS Version         ; Processor type ;
++----------------------+------------------+--------------------+--------------------+----------------+
+; Analysis & Synthesis ; fwork            ; \S{PRETTY_NAME} \r ; \S{PRETTY_NAME} \r ; x86_64         ;
+; Fitter               ; fwork            ; \S{PRETTY_NAME} \r ; \S{PRETTY_NAME} \r ; x86_64         ;
+; Assembler            ; fwork            ; \S{PRETTY_NAME} \r ; \S{PRETTY_NAME} \r ; x86_64         ;
+; Timing Analyzer      ; fwork            ; \S{PRETTY_NAME} \r ; \S{PRETTY_NAME} \r ; x86_64         ;
+; Power Analyzer       ; fwork            ; \S{PRETTY_NAME} \r ; \S{PRETTY_NAME} \r ; x86_64         ;
++----------------------+------------------+--------------------+--------------------+----------------+
+
+
+------------
+; Flow Log ;
+------------
+quartus_map --read_settings_files=on --write_settings_files=off multicorelet -c multicorelet
+quartus_fit --read_settings_files=off --write_settings_files=off multicorelet -c multicorelet
+quartus_asm --read_settings_files=off --write_settings_files=off multicorelet -c multicorelet
+quartus_sta multicorelet -c multicorelet
+quartus_pow multicorelet
+
+
+

@@ -1,0 +1,18 @@
+Analysis & Synthesis Status : Successful - Thu Dec  3 18:55:05 2026
+Quartus Prime Version : 19.1.0 Build 670 09/22/2019 SJ Lite Edition
+Revision Name : corelet_timed
+Top-level Entity Name : corelet_timed
+Family : Cyclone IV GX
+Total logic elements : 35,046
+    Total combinational functions : 22,227
+    Dedicated logic registers : 16,113
+Total registers : 16113
+Total pins : 1
+Total virtual pins : 526
+Total memory bits : 0
+Embedded Multiplier 9-bit elements : 16
+Total GXB Receiver Channel PCS : 0
+Total GXB Receiver Channel PMA : 0
+Total GXB Transmitter Channel PCS : 0
+Total GXB Transmitter Channel PMA : 0
+Total PLLs : 0

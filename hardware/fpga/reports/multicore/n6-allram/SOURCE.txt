@@ -1,0 +1,1 @@
+RTL: infifo-ram-option @ 019817c merged locally into multicore-fit @ 23e9284 (local branch fit-allram, not on multicore-fit); defines WELSI_INFIFO_RAM=1 WELSI_OFIFO_RAM=1. multicorelet_12p5ns.* misses 12.5 ns (not a valid clock); multicorelet.* is the rerun just above its Slow 100C period.

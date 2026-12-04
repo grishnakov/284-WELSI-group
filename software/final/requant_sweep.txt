@@ -1,0 +1,18 @@
+# python -m qvgg.requant --mult-bits 8,10,12,14,16,20  (2026-11-23, CPU float64; M<b> = one shift per 8-channel tile, /ch = per-channel shift)
+checkpoint final/vgg16_sq_4b.pt [model], 10000 test images, 724s
+variant      acc %  same pred codes != float worst layer (isolated)
+model        95.71
+float        95.71    100.00%        0.0000% features[0] 0.0000%
+M8           95.68     98.80%        1.8982% features[29] 5.9035%
+M10          95.63     99.06%        0.6571% features[29] 2.6165%
+M12          95.73     99.24%        0.2395% features[29] 1.1933%
+M14          95.62     99.25%        0.0890% features[29] 0.2762%
+M16          95.68     99.36%        0.0094% features[29] 0.0688%
+M20          95.72     99.52%        0.0031% features[0] 0.0077%
+M8/ch        95.81     99.21%        0.4122% features[29] 1.7319%
+M10/ch       95.68     99.20%        0.1026% features[29] 0.4267%
+M12/ch       95.67     99.31%        0.0413% features[29] 0.1070%
+M14/ch       95.78     99.44%        0.0083% features[29] 0.0269%
+M16/ch       95.69     99.66%        0.0009% features[29] 0.0092%
+M20/ch       95.71    100.00%        0.0000% features[36] 0.0003%
+frozen M16: shifts per layer (min..max) 10..17 19..21 17..20 19..21 18..21 19..21 19..20 21..21 20..20 10..18 16..22 17..21 22..24; max |B| 105851923 (needs 28 bits)

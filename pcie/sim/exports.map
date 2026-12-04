@@ -1,0 +1,7 @@
+/* libwelsidev*.so export only the C API (welsi_dev.h, plus welsi_dev_create_bw and
+ * welsi_dev_bus_clocks). The Verilator runtime and the model stay private, so two
+ * builds (or another Verilated library) can be loaded into one process. */
+{
+  global: welsi_dev_*;
+  local: *;
+};

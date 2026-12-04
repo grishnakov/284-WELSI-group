@@ -1,0 +1,4 @@
+checkpoint final/vgg16_sq_4b.pt  epoch=300  quant=True  source=runs/qat_wrnkd_a10/last.pt [ema], epoch 300
+[model] assert_all_4bit OK (14 quantized layers, calibrated)
+[model] strict FP32 test acc: 95.71%   (h-flip TTA: 96.11%)
+[model] EXACT float64 test acc: 95.71%   (h-flip TTA: 96.11%)   [40.7s on cpu]

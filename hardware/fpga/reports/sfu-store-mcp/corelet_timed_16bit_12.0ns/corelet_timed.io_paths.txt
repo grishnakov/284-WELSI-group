@@ -1,0 +1,29 @@
+corelet_timed: worst setup path per group (clk period from the project SDC, printed per corner)
+Columns: corner, group, worst slack (ns), data delay (ns), from -> to
+
+Slow 1200mV  100C  clk period 12.000 ns
+Slow 1200mV  100C  all                           0.894   11.326  inst_r[35] -> ofifo:ofifo_instance|fifo_depth64:col_num[5].fifo_instance|q19[15]
+Slow 1200mV  100C  to_pmem_d                     0.934   10.858  sfu:sfu_instance|lane[4].rq_v_q[31] -> pmem_d[67]~reg0
+Slow 1200mV  100C  to_xmem_d                     2.169    9.315  sfu:sfu_instance|lane[6].rq_v_q[26] -> xmem_d[24]~reg0
+Slow 1200mV  100C  to_sfp_out                    1.284   10.508  sfu:sfu_instance|lane[4].rq_v_q[31] -> sfp_out[67]~reg0
+Slow 1200mV  100C  to_ofifo_valid_mode_err       5.731    6.181  ofifo:ofifo_instance|fifo_depth64:col_num[6].fifo_instance|rd_ptr[5] -> ofifo_valid~reg0
+Slow 1200mV  100C  from_inputs                   0.894   11.326  inst_r[35] -> ofifo:ofifo_instance|fifo_depth64:col_num[5].fifo_instance|q19[15]
+Slow 1200mV  100C  sfu_from_rq_v_q               0.934   10.858  sfu:sfu_instance|lane[4].rq_v_q[31] -> pmem_d[67]~reg0
+Slow 1200mV  100C  sfu_from_params               7.126   16.780  sfu:sfu_instance|sfu_params:sfu_params_instance|store[387] -> pmem_d[18]~reg0
+Slow 1200mV  100C  sfu_into_rq_v_q               1.132   10.771  inst_r[39] -> sfu:sfu_instance|lane[4].rq_v_q[29]
+Slow 1200mV  100C  to_pe_psum_q                  1.070   10.805  inst_r[35] -> mac_array:mac_array_instance|mac_row:mesh_row[5].row_instance|mac_tile:column[7].tile|psum_q[14]
+Slow 1200mV  100C  from_fifo_rd_ptr              1.196   10.728  l0:l0_instance|fifo_depth64:row_num[7].fifo_instance|rd_ptr[4] -> l0:l0_instance|fifo_depth64:row_num[7].fifo_instance|g_reg_head.head_q[1]
+
+Slow 1200mV  -40C  clk period 12.000 ns
+Slow 1200mV  -40C  all                           1.982    9.492  sfu:sfu_instance|lane[1].rq_v_q[26] -> pmem_d[18]~reg0
+Slow 1200mV  -40C  to_pmem_d                     1.982    9.492  sfu:sfu_instance|lane[1].rq_v_q[26] -> pmem_d[18]~reg0
+Slow 1200mV  -40C  to_xmem_d                     3.118    8.433  sfu:sfu_instance|lane[6].rq_v_q[26] -> xmem_d[24]~reg0
+Slow 1200mV  -40C  to_sfp_out                    2.305    9.169  sfu:sfu_instance|lane[1].rq_v_q[26] -> sfp_out[18]~reg0
+Slow 1200mV  -40C  to_ofifo_valid_mode_err       6.359    5.577  ofifo:ofifo_instance|fifo_depth64:col_num[6].fifo_instance|rd_ptr[4] -> ofifo_valid~reg0
+Slow 1200mV  -40C  from_inputs                   2.134    9.721  inst_r[35] -> ofifo:ofifo_instance|fifo_depth64:col_num[7].fifo_instance|q47[4]
+Slow 1200mV  -40C  sfu_from_rq_v_q               1.982    9.492  sfu:sfu_instance|lane[1].rq_v_q[26] -> pmem_d[18]~reg0
+Slow 1200mV  -40C  sfu_from_params               9.040   14.887  sfu:sfu_instance|sfu_params:sfu_params_instance|store[387] -> pmem_d[18]~reg0
+Slow 1200mV  -40C  sfu_into_rq_v_q               2.595    9.654  inst_r[39] -> sfu:sfu_instance|lane[7].rq_v_q[31]
+Slow 1200mV  -40C  to_pe_psum_q                  2.442    9.446  inst_r[35] -> mac_array:mac_array_instance|mac_row:mesh_row[7].row_instance|mac_tile:column[7].tile|psum_q[15]
+Slow 1200mV  -40C  from_fifo_rd_ptr              2.451    9.481  ififo:ififo_instance|fifo_depth64:col_num[2].fifo_instance|rd_ptr[1] -> ififo:ififo_instance|fifo_depth64:col_num[2].fifo_instance|g_reg_head.head_q[1]
+

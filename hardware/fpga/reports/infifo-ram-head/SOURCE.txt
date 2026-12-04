@@ -1,0 +1,14 @@
+One full core (corelet + xmem 2048x32 + pmem 2048x192), psum_bw = 24, every input and
+output registered (fpga/ncore_timed.v, N = 1, and ncore_timed_gen.py from branch
+sfu-param-stable-check / PR #36), all three FIFOs in block RAM
+(VERILOG_MACRO WELSI_INFIFO_RAM=1 and WELSI_OFIFO_RAM=1), the SFU constant-store
+multicycle (fpga/sfu_store_mcp.sdc from PR #36 appended to the generated SDC),
+12.5 ns, default seed, Quartus Prime 19.1 Lite on zephyrka. RTL = branch
+infifo-ram-head @ f394fad (main @ 043efe2 + the ram_head option).
+  allram_125       without the new option (today's all-RAM netlist)
+  allram_head_125  with VERILOG_MACRO WELSI_INFIFO_RAM_HEAD=1 (registered head in front
+                   of the L0/IFIFO RAM)
+groups.txt: worst setup slack per start/end block (groups.tcl of PR #36's study).
+Seeds (same RTL and settings, SEED set in the .qsf):
+  allram_head_125_s2, _s3   12.5 ns, seeds 2 and 3 (allram_head_125 is seed 1, the default)
+  allram_head_130_s1.._s3   13.0 ns, seeds 1, 2, 3

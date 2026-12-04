@@ -1,0 +1,7 @@
+#!/bin/bash
+# guest-shell : interactive root shell in the WELSI QEMU guest (same options as guest-run,
+# no command). `exit` powers the guest off and tears everything down.
+#   pcie/scripts/guest-shell [--data DIR] [--mem SIZE] [--smp N] [--stub] [--net]
+#                            [--link gen4x4|gen3x2|...|none] [--clk-hz HZ] ...
+export WELSI_SCRIPT_MODE=shell
+exec "$(dirname "$0")/guest-run" "$@"

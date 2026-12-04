@@ -1,0 +1,28 @@
+SFU constant-store multicycle study (fpga/README.md, "SFU constant-store multicycle").
+
+24-bit single core: one full `core` (corelet + xmem 2048x32 + pmem 2048x192), psum_bw = 24,
+every input and output registered by fpga/ncore_timed.v (N = 1). RTL = main @ e46851c.
+fpga/ncore_timed.v, fpga/ncore_timed_gen.py and fpga/ncore_timed_build.sh come from branch
+ncore-fit (@ ac71b6f); the copies on this branch keep only the per-core-inst mode (the
+shared mode needs rtl/system/ncore_top.v, which is not on main). The runs were built with
+the ncore-fit wrapper in that same mode (identical hierarchy and logic). Quartus Prime 19.1
+Lite, EP4CGX150DF31I7AD, default seed, on zephyrka; build.sh is the driver used:
+  ncore_timed_gen.py 1 <dir> --period <P> --param psum_bw=24, then for mcp_* runs the
+  four lines of sfu_store_multicycle.sdc.inc (= fpga/sfu_store_mcp.sdc without its header)
+  appended to the generated ncore_timed.sdc; then compile, power, groups.tcl.
+
+  base_142, base_150      no exception, 14.2 / 15.0 ns
+  mcp_125 .. mcp_135      store multicycle, 12.5 / 13.0 / 13.2 / 13.5 ns
+Each folder: ncore_timed.{sta.rpt,sta.summary,fit.summary,map.summary,flow.rpt,pow.summary},
+the SDC used, groups.txt (worst setup slack per start/end block, groups.tcl), and for
+mcp_125 / mcp_130 cover.txt + cover.exceptions.txt (coverage check, cover.tcl).
+
+vO.sdc / vA.sdc / vC.sdc + vtest.tcl: timing-analysis-only variants on the mcp_125 fit.
+vO = first draft with store[*] (leaves fitter duplicates of `store` outside the set, so
+some store -> store paths get 2 cycles); vA = store* (correct; the committed text);
+vC = vO plus an explicit store -> store override (also correct).
+
+corelet_timed_16bit_12.0ns/: corelet_timed (psum_bw 16) with the same exception at
+12.0 ns, one seed, on fwork; the "pushed" data point.
+corelet_timed_13.0ns/: corelet_timed built from this branch's files as committed
+(corelet_timed.qsf reads corelet_timed.sdc and sfu_store_mcp.sdc), the timed reference.

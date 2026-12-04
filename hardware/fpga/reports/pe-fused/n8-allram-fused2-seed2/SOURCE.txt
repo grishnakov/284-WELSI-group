@@ -1,0 +1,7 @@
+RTL: pe-fused @ 911f683 (hardware/fpga/ncore_timed_build.sh, ncore_timed_gen.py, ncore_timed.v from the same commit).
+Config: N=8 full cores (corelet + xmem 2048x32 + pmem 2048x192), psum_bw=24,
+WELSI_INFIFO_RAM=1 WELSI_OFIFO_RAM=1 WELSI_PE_FUSED=2 (no WELSI_INFIFO_RAM_HEAD), SEED 2.
+SDC: 13.170 ns, --sfu-store-mcp. Map report: fused = 2 on all 584 mac_array/mac_row/mac_tile instances, pe_fused = 2 on all 8 corelets.
+Result: meets 13.17 ns at Slow 1200mV 100C, slack +0.384, inst_q[37] (SFU op) -> rq_v_q[40]; built on zephyrka.
+ncore_timed.mcpcheck.* from quartus_sta -t ../../multicore/n8-core-allram-mcp/mcpcheck.tcl.
+ncore_timed.groups.txt: worst setup slack per path group at Slow 100C (to PE psum_q, to PE a_q/weight_q, from IFIFO RAM, to SFU rq_v_q, not ending in the SFU).

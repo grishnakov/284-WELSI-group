@@ -1,0 +1,20 @@
+Fitter Status : Successful - Tue Dec  1 19:28:50 2026
+Quartus Prime Version : 19.1.0 Build 670 09/22/2019 SJ Lite Edition
+Revision Name : ncore_timed
+Top-level Entity Name : ncore_timed
+Family : Cyclone IV GX
+Device : EP4CGX150DF31I7AD
+Timing Models : Final
+Total logic elements : 34,870 / 149,760 ( 23 % )
+    Total combinational functions : 26,865 / 149,760 ( 18 % )
+    Dedicated logic registers : 20,688 / 149,760 ( 14 % )
+Total registers : 20688
+Total pins : 1 / 508 ( < 1 % )
+Total virtual pins : 269
+Total memory bits : 458,752 / 6,635,520 ( 7 % )
+Embedded Multiplier 9-bit elements : 32 / 720 ( 4 % )
+Total GXB Receiver Channel PCS : 0 / 8 ( 0 % )
+Total GXB Receiver Channel PMA : 0 / 8 ( 0 % )
+Total GXB Transmitter Channel PCS : 0 / 8 ( 0 % )
+Total GXB Transmitter Channel PMA : 0 / 8 ( 0 % )
+Total PLLs : 0 / 8 ( 0 % )

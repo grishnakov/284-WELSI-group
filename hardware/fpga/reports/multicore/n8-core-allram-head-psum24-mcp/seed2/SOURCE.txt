@@ -1,0 +1,1 @@
+Same build as ../ncore_timed.* (seed 1, Quartus default) with fitter SEED 2 (ncore_timed_gen.py --seed 2, ncore-fit 199bc0a); RTL infifo-ram-head @ cdc4b9f, see ../SOURCE.txt.

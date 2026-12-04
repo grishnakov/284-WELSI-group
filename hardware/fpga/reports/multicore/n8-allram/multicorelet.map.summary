@@ -1,0 +1,18 @@
+Analysis & Synthesis Status : Successful - Tue Dec  1 19:06:33 2026
+Quartus Prime Version : 19.1.0 Build 670 09/22/2019 SJ Lite Edition
+Revision Name : multicorelet
+Top-level Entity Name : multicorelet
+Family : Cyclone IV GX
+Total logic elements : 88,156
+    Total combinational functions : 84,299
+    Dedicated logic registers : 25,865
+Total registers : 25865
+Total pins : 1
+Total virtual pins : 3,907
+Total memory bits : 98,304
+Embedded Multiplier 9-bit elements : 128
+Total GXB Receiver Channel PCS : 0
+Total GXB Receiver Channel PMA : 0
+Total GXB Transmitter Channel PCS : 0
+Total GXB Transmitter Channel PMA : 0
+Total PLLs : 0

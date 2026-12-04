@@ -1,0 +1,1 @@
+N=4 full cores, psum_bw=24, no defines, 13.200 ns, WITH --sfu-store-mcp (RTL: origin/main e425f95 + ncore-fit d247a46 wrapper): DID NOT FINISH. Stopped during synthesis, before any report, on the team's instruction: same ~93% LE configuration as n4-core-psum24 (map estimate there 176,309 LEs), not a configuration that is needed. No fit, timing or power result.
