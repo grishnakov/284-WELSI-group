@@ -77,10 +77,10 @@ def fig_requant():
                 fontsize=6.5, color=INK, arrowprops=dict(arrowstyle="-", color=INK2, lw=0.6))
     ax.set_xticks(m)
     ax.set_xlabel("Requantization multiplier M width (bits)")
-    ax.set_ylabel("Same prediction as\nfloat model (%)")
+    ax.set_ylabel("Agreement with float (%)")
     ax.set_ylim(98.6, 100.1)
     ax.legend(loc="upper left", bbox_to_anchor=(0.0, 0.88))
-    ax.text(8, 99.98, "Top-1 accuracy stays 95.62-95.81% at every width", fontsize=6.5, color=INK2, va="top")
+    ax.text(8, 99.98, "Top-1 accuracy stays 95.62–95.81% at every width", fontsize=6.5, color=INK2, va="top")
     grid(ax)
     save(fig, "fig_requant.pdf")
 
@@ -99,7 +99,7 @@ def fig_wsos():
     labels = ["8→8\ncourse flow", "16→16\ncourse flow", "8→8\ncompiled", "16→16\ncompiled"]
     ws = [778, 2925, 646, 2454]
     os_ = [589, 1861, 564, 1812]
-    fig, ax = plt.subplots(figsize=(W, 1.85))
+    fig, ax = plt.subplots(figsize=(W, 1.7))
     x, w = _bars(ax, labels, ws, os_, "Weight stationary", "Output stationary")
     for xi, a, b in zip(x, ws, os_):
         ax.text(xi, max(a, b) + 90, "%.2f×" % (a / b), ha="center", fontsize=6.5, color=INK)
@@ -162,7 +162,7 @@ def fig_scaling():
     n = [1, 2, 4, 6, 8]
     cyc = [11262153, 5653311, 2846869, 2186984, 1439622]
     sp = [cyc[0] / c for c in cyc]
-    fig, ax = plt.subplots(figsize=(W, 1.75))
+    fig, ax = plt.subplots(figsize=(W, 1.55))
     ax.plot([1, 8], [1, 8], color=INK2, lw=1, ls="--")
     ax.text(5.0, 6.5, "ideal (N×)", color=INK2, fontsize=6.5)
     ax.plot(n, sp, color=BLUE, lw=2, marker="o", ms=4.5)
@@ -188,12 +188,12 @@ def fig_layers():
     names = [r["layer"] for r in d["layers"]]
     c1 = np.array([r["n1"] for r in d["layers"]], float)
     c8 = np.array([r["n8"] for r in d["layers"]], float)
-    fig, ax = plt.subplots(figsize=(W, 2.1))
+    fig, ax = plt.subplots(figsize=(W, 1.95))
     x = np.arange(len(names))
     ax.bar(x - 0.2, c1 / 1e6, 0.38, color=BLUE, label="1 core", edgecolor="white", linewidth=0.6)
     ax.bar(x + 0.2, c8 / 1e6, 0.38, color=ORANGE, label="8 cores", edgecolor="white", linewidth=0.6, hatch="////")
     for xi, a, b in zip(x, c1, c8):
-        ax.text(xi, a / 1e6 + 0.03, "%.1f×" % (a / b), ha="center", fontsize=6.5, color=INK, rotation=90, va="bottom")
+        ax.text(xi, a / 1e6 + 0.03, "%.1f×" % (a / b), ha="center", fontsize=7.5, color=INK, rotation=90, va="bottom")
     ax.set_xticks(x, d.get("labels", names))
     ax.set_ylabel("Cycles (millions)")
     ax.set_xlabel(d.get("xlabel", "Layer"))
@@ -209,7 +209,7 @@ def fig_deltas():
     ref = np.concatenate([X[i] - X[0] for i in (1, 2, 3)])
     prev = np.concatenate([X[i] - X[i - 1] for i in (1, 2, 3)])
     edges = np.arange(-15.5, 15.5, 1)
-    fig, ax = plt.subplots(figsize=(W, 1.75))
+    fig, ax = plt.subplots(figsize=(W, 1.6))
     ax.axvspan(-8.5, 7.5, color="#f2f2f2", zorder=0)
     ax.text(-8.2, 0.97, "signed 4-bit\nrange [−8, 7]", fontsize=6.5, color=INK2, va="top",
             transform=ax.get_xaxis_transform())
@@ -233,7 +233,7 @@ def fig_video():
     labels = ["Tight static\n(submitted)", "Tight static\nwith gather", "Earlier\nsequential"]
     conv = [65857, 42817, 201372]
     diff = [46069, 31669, 132028]
-    fig, ax = plt.subplots(figsize=(W, 1.7))
+    fig, ax = plt.subplots(figsize=(W, 1.55))
     x, w = _bars(ax, labels, [c / 1e3 for c in conv], [d / 1e3 for d in diff], "Conventional (2 nibble passes/frame)",
                  r"Differential ($Y_0$ reuse + signed $\Delta X$)")
     for xi, a, b in zip(x, conv, diff):
