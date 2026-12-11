@@ -1,0 +1,92 @@
+{
+ "source": "tools/ncore_network.py --model vgg16_sq --n 1 and --n 8, image 0, Verilator RTL, 2026-12-11",
+ "xlabel": "Layer (features index; fc = classifier)",
+ "labels": [
+  "0",
+  "3",
+  "7",
+  "10",
+  "14",
+  "17",
+  "20",
+  "24",
+  "27",
+  "29",
+  "33",
+  "36",
+  "39",
+  "fc"
+ ],
+ "layers": [
+  {
+   "layer": "features.0",
+   "n1": 90224,
+   "n8": 12490
+  },
+  {
+   "layer": "features.3",
+   "n1": 1501091,
+   "n8": 190933
+  },
+  {
+   "layer": "features.7",
+   "n1": 741731,
+   "n8": 95235
+  },
+  {
+   "layer": "features.10",
+   "n1": 1502726,
+   "n8": 188742
+  },
+  {
+   "layer": "features.14",
+   "n1": 747174,
+   "n8": 94298
+  },
+  {
+   "layer": "features.17",
+   "n1": 1482918,
+   "n8": 186266
+  },
+  {
+   "layer": "features.20",
+   "n1": 1485990,
+   "n8": 186650
+  },
+  {
+   "layer": "features.24",
+   "n1": 17803,
+   "n8": 17803
+  },
+  {
+   "layer": "features.27",
+   "n1": 581,
+   "n8": 581
+  },
+  {
+   "layer": "features.29",
+   "n1": 29711,
+   "n8": 3839
+  },
+  {
+   "layer": "features.33",
+   "n1": 1219398,
+   "n8": 153550
+  },
+  {
+   "layer": "features.36",
+   "n1": 1219398,
+   "n8": 153550
+  },
+  {
+   "layer": "features.39",
+   "n1": 1219782,
+   "n8": 153598
+  },
+  {
+   "layer": "classifier",
+   "n1": 3626,
+   "n8": 2087
+  }
+ ]
+}
