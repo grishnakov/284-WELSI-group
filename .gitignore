@@ -9,6 +9,8 @@ software/runs/
 software/data/
 *.pt
 !software/compiler/checkpoints/*.pt
+!software/final/vgg16_sq_4b.pt
+!software/final/vgg16_sq_c16_4b.pt
 
 # hardware/: simulation outputs
 hardware/build/
