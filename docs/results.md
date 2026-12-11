@@ -159,7 +159,7 @@ software/.venv/bin/python tools/compile_model.py --m1 --mode ws,os,auto --jobs 3
 
 ## Full VGG16-sq
 
-The complete trained 4-bit VGG16 runs end to end on the unchanged core. Feature maps that exceed the 1,024-word activation region are held in host RAM. The single-program host-spill flow takes 11,282,504 cycles per image, including 157,961 WS passes and 1,024 OS tiles. At the plain corelet's 87.34 MHz Fmax, that corresponds to 129.18 ms or 7.74 images/s.
+The complete trained 4-bit VGG16 runs end to end on the unchanged core. Feature maps that exceed the 1,024-word activation region are held in host RAM. The single-program host-spill flow takes 11,282,504 cycles per image, including 157,961 WS passes and 1,024 OS tiles. The full model needs 24-bit psums. At the 75.76 MHz that one 24-bit core meets after place and route, that corresponds to 148.92 ms or 6.71 images/s. The 87.34 MHz Fmax belongs to the 16-bit Step 5 corelet and does not apply here.
 
 On the Verilated PCIe device, CIFAR-10 images 0–31 produce layer outputs and final raw sums equal to the integer reference: 72,897 checked values per image, zero mismatches, and bit-identical logits. Host-loaded words come from the device's own earlier captures rather than from reference activations.
 

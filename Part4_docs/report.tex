@@ -18,7 +18,7 @@ We trained a 4-bit VGG16 on CIFAR-10 and verified its squeezed convolution on an
 The quantization-aware training flow uses a WideResNet-28-10 teacher and learned quantizer step sizes. All 14 quantized layers use 4-bit weights and activations. We trained VGG16 with one convolution in \texttt{features[27]} squeezed to eight input and eight output channels, and ReLU follows it directly. A pre-hook on \texttt{features[29]} captures the reference activation. On 1,000 CIFAR-10 test images, the recovered, scaled integer psum after ReLU had zero mean and maximum absolute error in exact float64. Strict FP32 gave mean error $2.67\times10^{-8}$ and maximum error $2.98\times10^{-7}$, and the model reached 95.71\% test accuracy without test-time augmentation. These results show that quantization-aware training satisfies the accuracy target and reproduces the prehooked next-layer activation within the required error bounds.
 
 \subsection{Step 2. Complete RTL Core Design}
-Our design includes a 2D MAC array of custom PEs, FIFOs, and special-function units which are connected within the \texttt{corelt} module. SRAMs for the activations, weights, and partial sums are connected to the \texttt{corelet} to create the top level \texttt{core} module. The 2D MAC array, activation and weight storage, psum storage,  processing blocks were connected in the \texttt{corelet} and SRAM blocks were added to the corlet within \texttt{core}. Each PE has a 4-bit multiplier and supports weight-stationary (WS) and output-stationary (OS) execution. In WS mode, L0 supplies activations and weights from the west, and the OFIFO collects partial sums. For OS execution, an additional IFIFO feeds weights from the north. The submission exercises WS with the combined core. The activation and psum SRAMs belong to the enclosing \texttt{core}; the FPGA top is the SRAM-free \texttt{corelet}.
+The \texttt{corelet} module connects a 2D MAC array of custom PEs, the L0, IFIFO and OFIFO buffers, and the special-function unit (SFU). The top-level \texttt{core} module adds two SRAMs around the \texttt{corelet}: one for activations and weights (\texttt{xmem}) and one for partial sums (\texttt{pmem}). Each PE has a 4-bit multiplier and supports weight-stationary (WS) and output-stationary (OS) execution. In WS mode, L0 supplies activations and weights from the west, and the OFIFO collects partial sums. For OS execution, an additional IFIFO feeds weights from the north. The submission exercises WS with the combined core. The FPGA top is the SRAM-free \texttt{corelet}.
 
 \begin{figure}[t]
 \centering
@@ -33,9 +33,9 @@ The course testbench loads packed activation and weight files, drives all nine k
 The text stimulus vectors (\texttt{input.txt} and \texttt{weight.txt}) and expected output (\texttt{psum.txt}) were generated for the squeezed layer. The stimulus files were applied through \texttt{core\_tb.v}, which ran the complete testbench stages and compared the RTL result with the expected output file. The comparison produced zero verification errors, showing that the core reproduces the target layer's expected partial sums and store-backs.
 
 \subsection{Step 5. Mapping on FPGA (Cyclone IV GX EP4CGX150DF31I7AD)}
-We synthesized the SRAM-free \texttt{corelet} for the specified Cyclone IV GX EP4CGX150DF31I7AD using Quartus Prime 19.1. The mapped design used 28,327 logic elements and 15,510 registers and reached 87.34 MHz Fmax at the slow 100\,$^\circ$C corner. The power with 20\% input activity was estimated at 397.29 mW total power and 266.99 mW core dynamic power. 
+We synthesized the SRAM-free \texttt{corelet} for the specified Cyclone IV GX EP4CGX150DF31I7AD using Quartus Prime 19.1. The fitted design used 28,327 logic elements, 15,510 registers and 16 nine-bit multipliers. It meets its 12.5\,ns (80\,MHz) clock constraint with 1.050\,ns setup slack and reaches 87.34\,MHz Fmax at the slow 100\,$^\circ$C corner. Vectorless power analysis at 80\,MHz with a 20\% input toggle rate estimates 397.29\,mW total and 266.99\,mW core dynamic power. These are tool estimates; the design has not been run on a board.
 
-What we saw was that our design used only a fraction of the actual FPGA device. The total resources were only about 19\% used, which led to the idea of a multicore design.
+One \texttt{corelet} uses only 19\% of the device's logic elements and none of its block RAM. This headroom motivated the multicore extension.
 
 \subsection{Step 6. +alpha}
 Beyond the vanilla implementation, we added reconfigurable execution modes, channel tiling, requantization and pooling, compiler support, full model inference, shared-control multicore execution, and a virtual PCIe runtime.
@@ -56,7 +56,7 @@ The compiler turns PyTorch models into actual instructions for the \texttt{core}
 Host spill allows maps larger than the activation region to be processed in tiles. A single-core static simulation takes 11,282,504 cycles per image. The PCIe device flow implements host spill by using actual output codes captured from the running device as inputs to later jobs.
 
 \subsubsection{Shared-control multicore}
-Independent data lanes distribute output-channel tiles among cores executing a shared control stream. The eight-core full-network run takes 1,439,622 cycles per image, versus 11,262,153 cycles for one core in the same flow. Cycle measurements exclude host work between layer jobs.
+Independent data lanes distribute output-channel tiles among cores executing a shared control stream. The eight-core full-network run takes 1,439,622 cycles per image, versus 11,262,153 cycles for one core in the same flow, 7.8$\times$ fewer, and every layer output matches the integer reference. Eight complete cores with 24-bit psums and their SRAMs fit on the device, using 115,822 logic elements (77\%) and 640 of the 720 M9K blocks. They meet a 13.17\,ns (75.93\,MHz) constraint on three of three fitter seeds. One 24-bit core meets 75.76\,MHz, so the eight-core build gives 18.96\,ms per image (52.7 images/s) against 148.66\,ms (6.7 images/s) for one core. Cycle measurements exclude host work between layer jobs.
 
 \subsubsection{Virtual PCIe device}
 BAR0, DMA, a Linux driver, and a PyTorch-facing runtime connect the Verilated core to software. The recorded full-model device run checks 72,897 values per image with zero mismatches across 32 images. The QEMU guest and driver also reproduce the checks on one image. The PCIe link and device timing are modeled.
@@ -64,17 +64,16 @@ BAR0, DMA, a Linux driver, and a PyTorch-facing runtime connect the Verilated co
 \section{Part 2. Differential Input Processing for Video Frames}
 
 \subsection{Step 1: Reference processing (on the systolic array)}
-X0 is processed at 8-bit precision on the systolic array and Y0 is stored for reuse in all three differential frames. For every tile and kernel tap, the weight registers are loaded once for the associated passes. The PE computes 4-by-4-bit products, so the first frame is decomposed into high and low nibbles, meaning:
+X0 is processed at 8-bit precision on the systolic array, and Y0 is stored for reuse in all three differential frames. For every tile and kernel tap, the weight registers are loaded once for the associated passes. The PE computes 4-by-4-bit products, so the first frame is decomposed into high and low nibbles:
 \[
   Y_0 = 16(W*X_{0,\mathrm{hi}}) + W*X_{0,\mathrm{lo}}.
 \]
-The host computes $D_i=\mathrm{clip}(X_i-X_0,-8,7)$ for $i=1,2,3$. Later frames require one signed pass and are reconstructed as $Y_i=Y_0+W*D_i$. Both schedules operate on the raw convolution outputs with 24-bit psums.
 
 \subsection{Step 2: Differential processing}
-For $i=1,2,3$, the host computes $\Delta X_i=X_i-X_0$. Later frames require one pass each. The same weights remain loaded in the PEs across all passes.
+For $i=1,2,3$, the host computes the signed 4-bit difference $\Delta X_i=\mathrm{clip}(X_i-X_0,-8,7)$. Each later frame then needs one signed pass instead of two nibble passes. The same weights remain loaded in the PEs across all passes.
 
 \subsection{Step 3: Output reconstruction}
-Each output is recovered as $Y_i=Y_0+(W*\Delta X_i)$. The RTL reconstructs the raw convolution outputs, using stored Y0 and 24-bit psums.
+Each output is recovered as $Y_i=Y_0+W*\Delta X_i$. The RTL reconstructs the raw convolution outputs from the stored Y0, and both the conventional and differential schedules use 24-bit psums.
 
 \subsection{Step 4: RTL changes}
 The implementation starts from the Part 1 core, corelet, systolic array, SFU, and FIFOs and extends them for differential processing. In the PE/MAC, X0 nibbles are unsigned while $\Delta X$ is signed, so the RTL includes a mode signal to support both activation types in the 4-bit PE. The SFU adds the Y0 shift-and-add results and adds Y0 to $W*\Delta X_i$ for reconstruction. Memory provides storage for X0, $\Delta X_i$, and Y0, using dedicated psum SRAM storage where needed, with sufficient accumulator width. The controller sequences two passes for X0 and one pass for each delta while the weights remain loaded. $\Delta X_i$ is computed by the testbench, which emulates the host/DRAM and keeps delta generation outside the RTL cycle count.
@@ -102,7 +101,7 @@ We simulated and compared the conventional and differential schedules in passes,
 
 
 \section{Changes after the poster}
-We added an optional fused WS/OS PE datapath after the presentation. The token-gated variant shares the multiplier inputs across modes and preserves the cycle-by-cycle interface. Across three fitter seeds, area and power were within the variation of the original datapath and there was no clear frequency gain. The option defaults to off. The submission-specific simulation entry points, vector checks, and packaging were also added after the poster.
+We added an optional fused WS/OS PE datapath after the presentation. The token-gated variant shares the multiplier inputs across modes and preserves the cycle-by-cycle interface. Across three fitter seeds, area and power were within the variation of the original datapath and there was no clear frequency gain. The option defaults to off. The static program assembler also gained a fallback that lets the virtual-PCIe guest smoke test run without NumPy; it assembles byte-identical programs. The submission-specific simulation entry points, vector checks, and packaging were also added after the poster.
 
 \section{Conclusion} We implemented the complete vanilla systolic-array project and demonstrated that quantization-aware training, RTL verification, and FPGA mapping can be combined into a working 4-bit VGG16 accelerator. The squeezed 8-by-8 convolution achieved 95.71\% CIFAR-10 accuracy, while \texttt{psum\_recovered} reproduced the next-layer activation to better than $10^{-7}$ error. The RTL core passed its stimulus and expected-output checks, and the corelet fit on the Cyclone IV GX FPGA at 87.34 MHz, with an estimated total power of 397.29 mW. For differential video processing, the implementation reproduced all four frames exactly and reduced the full-frame simulation schedule from 65,857 to 46,069 cycles, a 30.0\% reduction. The additional compiler, tiling, reconfiguration, multicore, and PCIe support further demonstrated that the core can scale beyond the required squeezed layer. Overall, this project showed that a compact systolic array can support quantized inference and exploit temporal redundancy in consecutive video frames. The host-computed deltas and modeled PCIe timing are outside the reported RTL cycle and FPGA power results. Future work could move delta generation into RTL, implement dynamic tiled scheduling, and perform measurements on a physical board.
 \end{document}

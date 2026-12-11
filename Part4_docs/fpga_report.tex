@@ -32,12 +32,12 @@ Total thermal power & 397.29 mW \\
 Core dynamic / core static / I/O & 266.99 / 120.18 / 10.12 mW \\
 Operations per cycle & 128 \\
 Peak throughput at Fmax & 11.18 GOP/s \\
-Peak throughput / measured core dynamic power & 0.0419 TOP/s/W \\
+Peak throughput / estimated core dynamic power & 0.0419 TOP/s/W \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-The array contains $8\times8$ MACs at two operations per MAC. The peak rate is $128\times87.34\mathrm{\ MHz}=11.18\mathrm{\ GOP/s}$. Following the course table convention, dividing peak throughput by the measured 266.99 mW of core dynamic power gives 0.0419 TOP/s/W. At the 80 MHz power-analysis clock, the corresponding rates are 10.24 GOP/s and 0.0384 TOP/s/W.
+The array contains $8\times8$ MACs at two operations per MAC. The peak rate is $128\times87.34\mathrm{\ MHz}=11.18\mathrm{\ GOP/s}$. Following the course table convention, dividing peak throughput by the estimated 266.99 mW of core dynamic power gives 0.0419 TOP/s/W. At the 80 MHz power-analysis clock, the corresponding rates are 10.24 GOP/s and 0.0384 TOP/s/W.
 
-The source is the archived \texttt{fused0-default-corelet-seed1} fit in the \texttt{pe-fused} reports. The fit, STA, and power summaries are from the same build. This fit includes the optional fused PE in the RTL with the option off, and reproduces the earlier \texttt{sfu-rqpool} measurements. The vectorless power analysis applies a 20\% input toggle rate with reset held deasserted. Quartus marks this vectorless estimate as low confidence.
+The source is the archived \texttt{fused0-default-corelet-seed1} fit in the \texttt{pe-fused} reports. The fit, STA, and power summaries are from the same build. This fit includes the optional fused PE in the RTL with the option off, and reproduces the earlier \texttt{sfu-rqpool} measurements. The vectorless power analysis applies a 20\% input toggle rate with reset held deasserted. Quartus marks this vectorless estimate as low confidence. A fresh build of the submission RTL with the same project files on 10 December 2026 reproduced every fit, timing and power summary exactly (\texttt{hardware/fpga/reports/submission-recheck/}).
 \end{document}
