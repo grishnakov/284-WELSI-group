@@ -193,11 +193,11 @@ def fig_layers():
     ax.bar(x - 0.2, c1 / 1e6, 0.38, color=BLUE, label="1 core", edgecolor="white", linewidth=0.6)
     ax.bar(x + 0.2, c8 / 1e6, 0.38, color=ORANGE, label="8 cores", edgecolor="white", linewidth=0.6, hatch="////")
     for xi, a, b in zip(x, c1, c8):
-        ax.text(xi, a / 1e6 + 0.03, "%.1f×" % (a / b), ha="center", fontsize=5.5, color=INK, rotation=90, va="bottom")
+        ax.text(xi, a / 1e6 + 0.03, "%.1f×" % (a / b), ha="center", fontsize=6.5, color=INK, rotation=90, va="bottom")
     ax.set_xticks(x, d.get("labels", names))
     ax.set_ylabel("Cycles (millions)")
     ax.set_xlabel(d.get("xlabel", "Layer"))
-    ax.set_ylim(0, max(c1) / 1e6 * 1.3)
+    ax.set_ylim(0, max(c1) / 1e6 * 1.38)
     ax.legend(loc="upper right")
     grid(ax)
     save(fig, "fig_layers.pdf")
@@ -207,7 +207,7 @@ def fig_deltas():
     """Delta histograms from Part2_Diff_Processing/sim/X0..X3.txt."""
     X = [np.loadtxt(ROOT / ("Part2_Diff_Processing/sim/X%d.txt" % i), dtype=int) for i in range(4)]
     ref = np.concatenate([X[i] - X[0] for i in (1, 2, 3)])
-    prev = np.concatenate([X[i] - X[i - 1] for i in (2, 3)])
+    prev = np.concatenate([X[i] - X[i - 1] for i in (1, 2, 3)])
     edges = np.arange(-15.5, 15.5, 1)
     fig, ax = plt.subplots(figsize=(W, 1.75))
     ax.axvspan(-8.5, 7.5, color="#f2f2f2", zorder=0)
@@ -218,7 +218,7 @@ def fig_deltas():
     c = (edges[:-1] + edges[1:]) / 2
     ax.bar(c - 0.21, 100 * h_ref / len(ref), 0.4, color=BLUE, label=r"$X_i - X_0$ (used, 0% clipped)")
     ax.bar(c + 0.21, 100 * h_prev / len(prev), 0.4, color=ORANGE, hatch="////", edgecolor="white", linewidth=0.5,
-           label=r"$X_i - X_{i-1}$ (5.5% clipped)")
+           label=r"$X_i - X_{i-1}$ (3.6% clipped)")
     ax.set_xlabel("Pixel difference")
     ax.set_ylabel("Share of values (%)")
     ax.set_xlim(-15.5, 14.5)
