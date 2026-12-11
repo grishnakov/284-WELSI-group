@@ -1,0 +1,156 @@
+{
+ "frames": {
+  "shape": [
+   8,
+   16,
+   16
+  ],
+  "layout": "channel-first, row-major",
+  "ranges": [
+   [
+    32,
+    224
+   ],
+   [
+    26,
+    231
+   ],
+   [
+    28,
+    228
+   ],
+   [
+    28,
+    229
+   ]
+  ]
+ },
+ "layer": {
+  "weights": "hardware/model_export/w_int.npy (squeezed layer)",
+  "kernel": 3,
+  "stride": 1,
+  "padding": 1,
+  "output_shape": [
+   8,
+   16,
+   16
+  ]
+ },
+ "tiling": {
+  "tiles": 16,
+  "output_tile": [
+   4,
+   4
+  ],
+  "input_window": [
+   6,
+   6
+  ],
+  "xmem_words_per_tile": 180,
+  "pmem_pass_words": 1620
+ },
+ "deltas": {
+  "reference": "X0",
+  "raw_ranges": [
+   [
+    -7,
+    7
+   ],
+   [
+    -7,
+    7
+   ],
+   [
+    -7,
+    7
+   ]
+  ],
+  "saturated_fraction": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "reconstruction": {
+  "Y1": {
+   "max_abs_err": 0,
+   "mse": 0.0,
+   "sqnr_db": "inf",
+   "wrong_outputs": 0
+  },
+  "Y2": {
+   "max_abs_err": 0,
+   "mse": 0.0,
+   "sqnr_db": "inf",
+   "wrong_outputs": 0
+  },
+  "Y3": {
+   "max_abs_err": 0,
+   "mse": 0.0,
+   "sqnr_db": "inf",
+   "wrong_outputs": 0
+  }
+ },
+ "alternative_previous_frame_reference": {
+  "saturated_fraction": [
+   0.0,
+   0.060546875,
+   0.048828125
+  ],
+  "reconstruction": {
+   "Y1": {
+    "max_abs_err": 0,
+    "mse": 0.0,
+    "sqnr_db": "inf",
+    "wrong_outputs": 0
+   },
+   "Y2": {
+    "max_abs_err": 86,
+    "mse": 312.0712890625,
+    "sqnr_db": 50.15,
+    "wrong_outputs": 1925
+   },
+   "Y3": {
+    "max_abs_err": 87,
+    "mse": 538.6982421875,
+    "sqnr_db": 47.78,
+    "wrong_outputs": 2007
+   }
+  }
+ },
+ "magnitudes": {
+  "max_abs_pass_psum": {
+   "x0_high": 341,
+   "x0_low": 468,
+   "dx1": 196,
+   "dx2": 180,
+   "dx3": 171
+  },
+  "max_abs_y0": 12680,
+  "max_abs_yi": 12761,
+  "bits_needed": 15,
+  "psum_bw": 24
+ },
+ "schedule": {
+  "passes_per_tile_kij": {
+   "differential": 5,
+   "conventional": 8
+  },
+  "array_passes": {
+   "differential": 720,
+   "conventional": 1152
+  },
+  "weight_loads": {
+   "differential": 144,
+   "conventional": 144
+  },
+  "activation_words_loaded": {
+   "differential": 2880,
+   "conventional": 4608
+  },
+  "host_ops": {
+   "differential": "split X0 into 2 nibbles (2048 x 2), 3 x 2048 subtract-and-clip",
+   "conventional": "split X0..X3 into nibbles (4 x 2048 x 2)"
+  }
+ }
+}

@@ -1,0 +1,17 @@
+# Reports and poster
+
+- [Final report](ECE284_Team_We-L-S-I_Report.pdf) and its [LaTeX source](report.tex)
+- [Poster](ECE284_Team_We-L-S-I_Poster.pdf)
+- [Progress report](ECE284_Team_We-L-S-I_Progress_Report.pdf) and its [Word source](../docs/ECE284_Progress_Report.docx)
+- [FPGA report](ECE284_Team_We-L-S-I_FPGA_Report.pdf) and its [LaTeX source](fpga_report.tex)
+
+The final report covers the core, trained model, differential video and the seven poster alphas. The FPGA report uses the plain 16-bit combined `corelet` and its archived Quartus results. [Quartus reports](../hardware/fpga/reports/pe-fused/fused0-default-corelet-seed1/)
+
+The progress report PDF preserves the Word document text and tables in a Pandoc conversion. Its page layout differs from the Word source.
+
+Build the final-report source from this directory with the bundled IEEE class.
+
+```sh
+TEXINPUTS=../report: pdflatex report.tex
+pdflatex fpga_report.tex
+```
