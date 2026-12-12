@@ -209,7 +209,7 @@ def fig_deltas():
     ref = np.concatenate([X[i] - X[0] for i in (1, 2, 3)])
     prev = np.concatenate([X[i] - X[i - 1] for i in (1, 2, 3)])
     edges = np.arange(-15.5, 15.5, 1)
-    fig, ax = plt.subplots(figsize=(W, 1.6))
+    fig, ax = plt.subplots(figsize=(W, 1.4))
     ax.axvspan(-8.5, 7.5, color="#f2f2f2", zorder=0)
     ax.text(-8.2, 0.97, "signed 4-bit\nrange [−8, 7]", fontsize=6.5, color=INK2, va="top",
             transform=ax.get_xaxis_transform())
@@ -233,7 +233,7 @@ def fig_video():
     labels = ["Tight static\n(submitted)", "Tight static\nwith gather", "Earlier\nsequential"]
     conv = [65857, 42817, 201372]
     diff = [46069, 31669, 132028]
-    fig, ax = plt.subplots(figsize=(W, 1.55))
+    fig, ax = plt.subplots(figsize=(W, 1.4))
     x, w = _bars(ax, labels, [c / 1e3 for c in conv], [d / 1e3 for d in diff], "Conventional (2 nibble passes/frame)",
                  r"Differential ($Y_0$ reuse + signed $\Delta X$)")
     for xi, a, b in zip(x, conv, diff):
