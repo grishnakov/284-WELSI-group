@@ -9,9 +9,8 @@ The final report covers the core, trained model, differential video and the seve
 
 The progress report PDF preserves the Word document text and tables in a Pandoc conversion. Its page layout differs from the Word source.
 
-Build the final-report source from this directory with the bundled IEEE class.
+Build both reports from this directory. The final report uses the bundled `IEEEtran.cls` through the link in this directory.
 
 ```sh
-TEXINPUTS=../report: pdflatex report.tex
-pdflatex fpga_report.tex
+latexmk -pdf report.tex fpga_report.tex
 ```
